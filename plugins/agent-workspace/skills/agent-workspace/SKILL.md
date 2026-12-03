@@ -53,6 +53,8 @@ ask the human which form is canonical rather than adding a third.
 - **Continuing existing work** → stay in that work's directory and keep
   appending to its three files. **A new session is not a reason to create a
   new directory.** Neither is a new day, a new sub-goal, or a handoff.
+  Where the workspace's node contract assigns each task directory to one
+  node, continue a directory only on the node that owns it.
 - **A genuinely new topic** → new directory, dated the day it starts.
 - **Cannot tell which** → ask the human. Do not guess: guessing wrong splits
   one work's history across two directories, and the split is not visible to
@@ -84,7 +86,7 @@ memory at the end of a session, which is where they go wrong.
 
 | Trigger | Action |
 |---|---|
-| **T1 — work starts** | Create the directory. `STATUS.md` first version (one-line summary, current state, next step) and the first `worklog.md` entry (background, the human's request quoted). On the first directory in a repository, check the existing scratch/ignore policy; do not edit `.gitignore` automatically. |
+| **T1: work starts** | Create the directory. `STATUS.md` first version (one-line summary, current state, next step) and the first `worklog.md` entry (background, the human's request quoted). On the first directory in a repository, check the existing scratch/ignore policy; do not edit `.gitignore` automatically. Where the workspace's node contract assigns task directories to nodes, register the ownership of the new directory as the contract says. |
 | **T2 — the human rules on something or changes direction** | Append to `worklog.md` immediately, quoting the human verbatim with `>`. Update `STATUS.md`'s next-step section to match. Do not batch these to the end of the session. |
 | **T3 — a deliverable unit lands** — a sub-task finishes, a dispatched job reports back, a review gate returns a verdict | Append to `worklog.md`; edit only the parts of `STATUS.md` that actually changed. |
 | **T4 — something fails** — a route is abandoned, an assumption is refuted, the agent makes a mistake | It goes in `worklog.md`, at the time it happens. A failed route that is not recorded gets retried by the next session. Do not clean it up afterwards. |
@@ -168,6 +170,9 @@ For the next reader, not for the record.
   (for example an execution workspace keyed by batch rather than topic),
   follow the workspace. The three files and their separation of jobs do not
   change.
+- If the workspace's node contract assigns task directories to nodes, only
+  the owning node writes a directory. The owner record is maintained by the
+  tool the contract names and is never edited by hand.
 - **`agent_workspace/` is ignored by the host repository by default.** These
   files are process records, not project deliverables; they should not enter
   the host repo's history or its diffs. If the host repo's `.gitignore` does

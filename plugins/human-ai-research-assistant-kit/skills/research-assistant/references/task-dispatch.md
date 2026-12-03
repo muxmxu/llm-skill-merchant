@@ -59,6 +59,10 @@ instead of resolving it unilaterally.
   the executor reads it, per the **bound-facts checklist** in
   `ra-orchestration-mode.md`. An unresolved item blocks the dispatch; do not
   dispatch expecting the executor to locate a missing fact on its own.
+- Where the workspace's node contract assigns task directories to nodes, this
+  node owns the task, checked by the contract's online ownership check before
+  dispatch and before any bus batch is written. A task owned by another node
+  is neither dispatched nor delivered from here; say which node owns it.
 
 ## Stage 1 — Plan + artifacts
 

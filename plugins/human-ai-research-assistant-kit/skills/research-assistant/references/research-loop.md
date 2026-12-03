@@ -37,7 +37,7 @@ The contract's skill interface section declares or points to the values below.
 | `<watch defaults>`, `<bus review rounds>` | Heartbeat interval, acknowledgement time limit, time cap and tolerance for failed polls; the cap on rework rounds of the bus review. |
 | `<recovery read budget>` | The line limits of Recovery: the total for steps 1 to 5, and the worklog read of step 4. |
 | `<report base table>` | The rows every backfill report table must contain, or the rule by which the assistant chooses them; and the rule on whether figures are made and to what standard. |
-| `<node contract>` | The multi-node contract, when the workspace has one. Its start-of-work, end-of-work and write-vault routines take precedence over this reference. |
+| `<node contract>` | The multi-node contract, when the workspace has one. Its start-of-work, end-of-work and write-vault routines take precedence over this reference. It may assign each topic directory to one node: only that node writes the directory or advances its topic, and the contract names the ownership check. |
 
 Declared without a placeholder: the standing authorization table (action, scope, conditions) and the dispatch vocabulary (which actions the human's usual words for dispatching denote).
 
@@ -47,7 +47,7 @@ The loop becomes active in exactly three ways:
 
 1. The human invokes `/research-loop`.
 2. In an ordinary discussion the human says the idea has taken shape, asks for a restatement, or asks for a log and bus artifacts to be drafted from the discussion or from a document. The main thread says in one sentence that it will proceed by this pipeline; if the human declines, the loop stays inactive.
-3. The session start injected an active loop section and the human continues that topic.
+3. The session start injected an active loop section and the human continues that topic. When `<node contract>` assigns the topic directory to another node, this node does not continue the topic: it tells the human which node owns it.
 
 The activating step continues or creates the topic directory under `<records dir>` and writes the loop section into its STATUS file. Before activation the conversation is ordinary Research Discussion: no directory, no STATUS entry, and nothing to restore after a compaction. A human who wants the discussion itself managed by the loop invokes the command when the discussion starts.
 
@@ -103,6 +103,8 @@ After backfill the human receives: the outcome first (delivery state and reconci
 
 During Supervision, "stop" means only this: send a decision request through `<human channel>` and keep watching. It never pauses or ends the executor; ending and correcting belong to the gate Correction, termination, deleting artifacts.
 
+Before starting or resuming a watch, check the topic's ownership as `<node contract>` prescribes (the contract's online ownership check); a topic owned by another node is not watched from this node.
+
 | Event | What to do |
 |---|---|
 | Blocked | Pull the bus, read the blocked reason the task records, report the reason and the available options to the human, and wait at the gate Correction, termination, deleting artifacts. |
@@ -140,7 +142,7 @@ Authorization rules. They do not weaken Preconditions or Boundaries of `task-dis
 
 In a new session or after a compaction the main thread reads in this order. Steps 1 to 5 stay within the total that `<recovery read budget>` sets; the stage contracts and artifacts of steps 6 and 7 are not counted. Where `<node contract>` exists, its start-of-work routine runs first and these steps do not replace it.
 
-1. Find the topic directory. Take the command argument. Without one, look under `<records dir>` for STATUS files that contain `<loop section heading>` with a stage other than the closed state. Exactly one: take it. Several: take the one whose topic the compaction summary or the session-start injection names; without such a hint, the most recently modified one that matches the human's current request. Ask the human only when it still cannot be decided.
+1. Find the topic directory. Take the command argument. A directory that `<node contract>` assigns to another node is not taken: this node does not continue that topic and tells the human which node owns it. Without one, look under `<records dir>` for STATUS files that contain `<loop section heading>` with a stage other than the closed state. Exactly one: take it. Several: take the one whose topic the compaction summary or the session-start injection names; without such a hint, the most recently modified one that matches the human's current request. Ask the human only when it still cannot be decided.
 2. The STATUS file, in full.
 3. The HANDOFF file, in full.
 4. The worklog from the top down to the most recent stage-change entry, within the worklog limit of `<recovery read budget>`. Older entries are searched by title, not read through.
@@ -191,4 +193,4 @@ The check is defined in `research-log-writing.md`, Step 6, and applies to every 
 - Results are not interpreted and the next direction is not chosen for the human. Backfill writes tables, figures and what is needed to read them.
 - Preconditions and Boundaries of `task-dispatch.md` apply unchanged. Activating the loop, approving a log, or a message without a named batch is not a dispatch authorization.
 - Sub-agents write artifacts and reports. The main thread alone advances stages, records authorizations and edits the loop section.
-- Where `<node contract>` exists, its start-of-work, end-of-work and write-vault routines come first, and a workspace write gate, where there is one, stays in force.
+- Where `<node contract>` exists, its start-of-work, end-of-work and write-vault routines come first, and a workspace write gate, where there is one, stays in force. Where it assigns topic directories to nodes, this node writes a topic directory and advances its stages (bus writes, dispatch, watches) only for topics it owns.
