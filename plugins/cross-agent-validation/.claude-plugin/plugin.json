@@ -1,0 +1,8 @@
+{
+  "name": "cross-agent-validation",
+  "description": "Heterogeneous cross-agent audit for silent behaviors that could distort research decisions, using blind file-handoff or offline headless verification under a separate validation contract.",
+  "version": "1.0.0",
+  "author": {
+    "name": "llm-skill-merchant maintainers"
+  }
+}

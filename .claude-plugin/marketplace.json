@@ -61,6 +61,14 @@
         "name": "llm-skill-merchant maintainers"
       },
       "source": "./plugins/tg-ask"
+    },
+    {
+      "name": "cross-agent-validation",
+      "description": "Cross-Agent Validation <suit-for-ai-research-assistant> <suit-for-code-agent>: heterogeneous-provider audit before research decisions to catch silent behaviors (unrequested defaults, framing/literature bias, data/eval drift, hidden slowdowns) via blind file-handoff or offline headless verification under a separate validation contract.",
+      "author": {
+        "name": "llm-skill-merchant maintainers"
+      },
+      "source": "./plugins/cross-agent-validation"
     }
   ]
 }
