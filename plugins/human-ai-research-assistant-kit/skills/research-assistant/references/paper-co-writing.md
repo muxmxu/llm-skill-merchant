@@ -48,6 +48,8 @@ Consult the contract's routing table. The default routing (override per contract
 - **Formula-dense sections**: the assistant may draft from skeleton + logs + code + designated prior papers. Expect the draft to be heavily rewritten; it is material, not a candidate final text. The economic rationale is notation production speed, not prose quality.
 - **The author's own sentences** (any language): fix spelling and morphology only; compress toward the author's stated density target if asked. The sentence architecture and any inline semantic markers survive verbatim. An awkward construction may be load-bearing — ask before smoothing.
 
+**Two-pass drafting (Write Free → Audit Tight)**: Separate prose generation from boundary auditing so defensive rules do not flatten the author's voice. In **Pass 1**, draft naturally against the author's skeleton, verified facts, and any companion positive style card (e.g., `PAPER-STYLE-CARD.md` with author-claimed exemplars, if present alongside `PAPER-WRITING-CONTRACT.md`). In **Pass 2**, audit the draft against claim-strength boundaries, qualifiers, symbol conventions, and write-block formatting, applying only minimal surgical edits.
+
 **Staging protocol**: assistant output is shown in conversation or written into a designated draft area — never directly into text the author has already claimed. The author accepting (or hand-pasting) is what moves text into the manuscript.
 
 ### Stage 2 — Claiming

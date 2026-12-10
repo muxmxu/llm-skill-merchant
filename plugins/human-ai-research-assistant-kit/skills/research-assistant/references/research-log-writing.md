@@ -78,6 +78,8 @@ and do not mix a source claim and a new AI claim under one marker.
 
 **Step 3 — Register fidelity while drafting.** Apply "Register and Accountability" below, plus these transformation-specific rules:
 
+- **Syntactic cohesion vs. propositional addition**: Source-constrained transformation forbids adding new facts, inferences, exclusions, or stronger modality, but it **permits** natural syntactic cohesion (pronoun reference, topic continuity, varied sentence length) so prose reads like a human researcher's note rather than disconnected telegraphic fragments.
+- **Two-pass separation (Draft → Audit)**: Draft in natural voice against the workspace tone card first, then audit propositions, hedges, day-T boundaries, and AI markers with minimal surgical edits.
 - The human's hedges are data: 「大概」「感觉」「没验证」"maybe" survive verbatim. Do not upgrade a guess into a claim while smoothing sentences.
 - Loose thinking stays loose. No academic connective tissue ("furthermore", "in conclusion"), no invented evidence labels on judgment passages.
 - Keep the human's terms in their original language; do not translate variable names, run ids, or terms of art.
