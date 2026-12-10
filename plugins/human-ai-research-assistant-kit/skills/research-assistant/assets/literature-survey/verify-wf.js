@@ -19,7 +19,7 @@ const PDFDIR   = '/ABS/PATH/TO/reference/<topic>'   // where the downloaded PDFs
 const NOTEDIR  = '/ABS/PATH/TO/ai-survey-notes/YYYY-MM'  // where the notes live
 const NOTE_COUNT  = 0           // set to N: number of manifest rows = number of notes to verify
 const SURVEY_DATE = 'YYYY-MM-DD'  // the date stamped in note frontmatter — must be preserved on edit
-const VERIFY_MODEL = 'opus'     // adversarial reading → opus; omit to inherit session model
+const VERIFY_MODEL = 'opus'     // adversarial reading; set explicitly on every dispatch, tier per ORCHESTRATION.md
 
 const PROJECT_CONTEXT =
   'PROJECT CONTEXT (so you can judge the transfer analysis): <one paragraph describing the project, ' +

@@ -19,7 +19,7 @@ export const meta = {
 const MANIFEST = '/ABS/PATH/TO/review-manifest.md'   // table with a "Primary angle" column + Note filename column
 const NOTEDIR  = '/ABS/PATH/TO/ai-survey-notes/YYYY-MM'  // where the per-paper notes live
 const OUTDIR   = '/ABS/PATH/TO/survey-folder'        // where digest-<key>.md files are written
-const DIGEST_MODEL = 'opus'                          // reading+writing → opus; omit to inherit session model
+const DIGEST_MODEL = 'opus'                          // reading+writing; set explicitly on every dispatch, tier per ORCHESTRATION.md
 
 // One self-contained paragraph a zero-context reader can follow. Used so each
 // agent can judge whether a technique actually transfers. Rewrite per project.

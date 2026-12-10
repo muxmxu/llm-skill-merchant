@@ -168,8 +168,8 @@ The research-assistant kit carries this mode's methodology only; which
 model/effort handles which task type is a workspace fact, and workspace
 facts do not belong in the kit (same separation `research-context.md`
 enforces for `RESEARCH-CONTEXT.md`). That fact lives in a file the skill
-reads: `ORCHESTRATION.md`, resolved per SKILL.md § Doc Resolution — the
-workspace's `merchant_skill_contract/HUMAN-AI-RA-CONTRACT/` directory, then
+reads: `ORCHESTRATION.md`, resolved per SKILL.md § Doc Resolution — an explicit pointer in
+`RESEARCH-CONTEXT.md`, then the workspace's `merchant_skill_contract/HUMAN-AI-RA-CONTRACT/` directory, then
 the workspace root as legacy fallback, then the user-level contract directory
 (`~/.claude/contracts/` or `~/.codex/contracts/`). A workspace copy overrides
 the user-level one.

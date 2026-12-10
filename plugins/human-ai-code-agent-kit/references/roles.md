@@ -54,7 +54,7 @@ Ordinary maintenance, read-only investigation, and operations may start
 directly from an authenticated direct human instruction without fabricating
 a research log.
 
-This plugin's skills (`exp`, `eval`, `ops`, `impl`) implement the **AI Code
+This plugin's skills (`exp`, `eval`, `ops`, `impl`, `codebase-snapshot`) implement the **AI Code
 Agent** role's duties — tagged `<suit-for-code-agent>`. Assistant-role skills
 live in a separate plugin tagged `<suit-for-ai-research-assistant>`. A skill
 must not silently take over the other role's duties.

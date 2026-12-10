@@ -273,7 +273,7 @@ This is a MENU, not a form. Pick only the sections that serve this entry; an ent
 ### Externally-accountable sections (invoke only when that arbiter is present)
 ## Observations  — facts directly seen in a run, plot, metric, audio, code, paper. Tag provenance.
 ## Hypotheses  — use the hypothesis-registry table ONLY if this log uses H_n labels (the table format is the human's convention; see Language Policy).
-## Experiment Record  — invoke ONLY for a real experiment; size it by the question in "Register and Accountability" (one line for a sanity check; the full record only for a load-bearing result).
+## Experiment Record  — invoke ONLY for a real experiment; size it by the question that opens the "Experiment Record" section above (one line for a sanity check; the full record only for a load-bearing result).
 ## Evidence  — paper / experiment / code pointers, when a claim owes one.
 
 ## Possible Derived Artifacts  — decision/progress · task · reference (pointers only).
