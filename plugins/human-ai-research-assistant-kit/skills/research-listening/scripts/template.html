@@ -1,0 +1,676 @@
+<!doctype html>
+<!-- research-listening:generated -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对比试听</title>
+<style>
+:root {
+  --ink:#172b34; --muted:#5d707b; --line:#dfe6e9; --green:#007e70; --deep:#006759;
+  --mint:#e3f5ef; --paper:#fff; --soft:#f4f7f8;
+  --label:176px; --edge:24px; --row:86px;
+  font:15px/1.52 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--ink); background:#f3f6f7; font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body,h1,h2,p,ol {margin:0}
+button,select,input {font:inherit;color:inherit;cursor:pointer;accent-color:var(--green)}
+button,select {border:0;background:none;padding:0}
+button,a,select {touch-action:manipulation}
+button {display:inline-flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap}
+button:not(:disabled):hover {color:var(--deep);background:#eaf4f1}
+button:disabled {opacity:.32;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,.wave:focus-visible {outline:3px solid #46af94;outline-offset:3px}
+[hidden] { display:none!important }
+svg {flex:none;display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1 {font-size:clamp(24px,2.1vw,31px);font-weight:680;letter-spacing:-.035em;line-height:1.3}
+h2 {font-size:17px;font-weight:650}
+kbd,.mono,.time {font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+kbd {display:inline-grid;place-items:center;min-width:21px;padding:1px 5px;color:var(--muted);background:white;border:1px solid #dce3e6;border-bottom-width:2px;border-radius:5px;font-size:12px;line-height:1.4}
+.wrap {max-width:1384px;width:94%;margin:auto}
+nav {background:white;border-bottom:1px solid var(--line)}
+nav .wrap,.brand,.actions,.head,.scene-heading,.transport,.cluster,.side-top,.tip,.modal-top,.summary {display:flex;align-items:center}
+nav .wrap,.head,.transport,.side-top,.modal-top,.tip,.summary {justify-content:space-between}
+nav .wrap {min-height:66px}
+.brand {gap:12px;font-size:17px;font-weight:650;letter-spacing:.02em}
+.brand svg {color:var(--green);stroke-width:2.8;width:32px;height:32px}
+#context {font-size:14px;color:var(--muted);font-weight:480;padding-left:17px;margin-left:4px;border-left:1px solid var(--line)}
+.actions {gap:12px}
+.action,.icon {font-size:14px;line-height:1.4;border-radius:8px;padding:9px 13px;font-weight:540}
+.icon {padding:8px;border-radius:7px}
+.outline {border:1px solid #d5dfe2;background:white;box-shadow:0 1px 2px #112c3906}
+.head {padding:27px 0 24px;gap:22px}
+.head p {margin-top:6px;color:var(--muted);font-size:15px}
+.head .format {display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.layout {display:grid;grid-template-columns:clamp(225px,20.5%,278px) 1fr;gap:20px;align-items:start;padding-bottom:40px}
+.panel {border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 3px 6px #18333f03,0 1px 2px #18333f03;min-width:0}
+aside {padding:0 11px 12px}
+.side-top {height:65px;gap:8px;padding:0 8px}
+.side-top h2 {display:flex;align-items:baseline;gap:8px}
+#total {font-size:14px;font-weight:450;color:var(--muted)}
+.filter {position:relative;display:flex;align-items:center}
+.filter svg {position:absolute;right:7px;top:50%;transform:translateY(-50%);pointer-events:none;width:14px}
+select {appearance:none;-webkit-appearance:none;font-size:13px;border-radius:7px;border:1px solid var(--line);padding:6px 25px 6px 10px;background:#fff}
+#scenes {display:grid;gap:3px;max-height:max(410px,calc(100dvh - 294px));overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.scene {height:43px;display:grid;grid-template-columns:31px 1fr auto;gap:10px;padding:0 12px;text-align:left;border-radius:8px;font-size:14px;align-items:center}
+.scene .index {font-size:13px;color:#768b97}
+.scene .duration {color:var(--muted);font-size:13px}
+.scene[aria-current=true],.scene[aria-current=true]:hover {background:var(--mint);color:var(--deep);font-weight:630}
+.scene[aria-current=true]>* {color:var(--deep)}
+.scene[aria-current=true] .duration {font-weight:520}
+.scene.playing .index {font-size:0}
+.scene.playing .index::after {content:"";display:block;background:var(--green);width:16px;height:18px;clip-path:polygon(0 35%,13% 35%,13% 65%,0 65%,0 35%,28% 35%,28% 5%,42% 5%,42% 95%,28% 95%,28% 35%,57% 35%,57% 22%,71% 22%,71% 78%,57% 78%,57% 35%,86% 35%,86% 13%,100% 13%,100% 87%,86% 87%,86% 35%)}
+main {min-width:0;display:grid;gap:17px}
+.player {overflow:hidden}
+.summary {padding:19px var(--edge);gap:14px}
+.scene-heading {gap:13px;flex-wrap:wrap}
+.scene-heading h2 {font-size:19px}
+#reflection {border-radius:6px;font-size:13px;padding:3px 9px;color:#42626a;font-weight:550;background:#eef3f5}
+#speakers {font-size:14px;color:var(--muted);letter-spacing:.015em}
+.cluster {gap:7px}
+#scenePicker {display:none}
+.timeline {position:relative;isolation:isolate;--pos:0%;--start:0%;--end:0%}
+.ruler {height:29px;position:relative;margin:0 var(--edge) 0 var(--label);font-size:11px;color:#657987;user-select:none}
+.tick {position:absolute;top:1px;transform:translateX(-50%)}
+.tick:after {content:"";position:absolute;left:50%;top:21px;height:6px;border-left:1px solid #d9e1e4}
+.tick:first-child {transform:none}
+.tick:first-child:after {left:0}
+.lane {position:relative;display:grid;grid-template-columns:var(--label) minmax(0,1fr);padding-right:var(--edge);height:var(--row);border-top:1px solid #e7edef}
+.lane.active {background:#effaf6;box-shadow:inset 4px 0 var(--green)}
+.label {border-radius:0;display:grid;grid-template-columns:32px auto;justify-content:start;gap:12px;padding-left:var(--edge);text-align:left}
+.lane .label:hover {color:var(--green);background:transparent}
+.label b {font-size:15px;font-weight:620;letter-spacing:-.015em;display:block}
+.label small {font-size:12px;display:block;color:var(--muted);font-weight:440;margin-top:2px}
+.label span:last-child {white-space:normal;overflow-wrap:anywhere;line-height:1.45;padding-right:6px}
+.disc {display:grid;place-items:center;border-radius:50%;width:32px;height:32px;border:1px solid #d5dfe3;color:#495f6d;background:white}
+.disc svg {width:15px;height:15px}
+.active .disc,.label:hover .disc {background:var(--green);color:#fff;border-color:var(--green)}
+.label:focus-visible {outline-offset:-4px;border-radius:10px}
+.active .label b {color:var(--deep)}
+.wave {position:relative;cursor:crosshair;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.wave canvas {position:absolute;width:100%;height:100%;left:0;top:0;pointer-events:none}
+.overlay {position:absolute;left:var(--label);right:var(--edge);top:29px;bottom:0;pointer-events:none}
+#cursor {position:absolute;left:var(--pos);top:-7px;bottom:0;border-left:1.5px solid #036e62}
+#cursor:before {content:"";position:absolute;top:-1px;left:-5.75px;width:10px;height:10px;background:#036e62;clip-path:polygon(0 0,100% 0,100% 56%,50% 100%,0 56%)}
+#region {position:absolute;top:0;bottom:0;left:var(--start);width:calc(var(--end) - var(--start));background:#00987816;border-inline:1px dashed #078674}
+.transport {border-top:1px solid var(--line);padding:16px var(--edge);gap:12px}
+.controls {gap:10px}
+#play,#play:hover {border-radius:50%;background:var(--green);color:white;width:44px;height:44px}
+#play:hover {background:var(--deep)}
+#play svg {width:21px;height:21px}
+.time {font-size:14px;white-space:nowrap;letter-spacing:-.035em}
+.time span {color:var(--muted);font-size:13px}
+#loop[aria-pressed=true] {background:var(--mint);color:var(--deep)}
+#loop {gap:6px;padding:8px 10px;font-size:13px}
+#volume {width:89px;height:4px;margin:0}
+#seek {width:calc(100% - 2 * var(--edge));display:none;margin:14px var(--edge) 0;height:4px}
+.tip {background:#f9fbfb;border-top:1px solid #e9eef0;padding:11px var(--edge);font-size:13px;gap:12px;color:var(--muted)}
+.tip>span {display:flex;align-items:center;gap:5px}
+.tip button {color:var(--deep);font-weight:550}
+#notice {padding:10px var(--edge);font-size:14px;color:#9a3e16;background:#fff1e5}
+details.panel {padding:0 var(--edge)}
+summary {display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px;padding:17px 0;list-style:none}
+summary::-webkit-details-marker {display:none}
+summary strong {font-size:15px;font-weight:600}
+summary span {font-size:13px;font-weight:440;color:var(--muted);margin-left:16px}
+details[open] summary svg {transform:rotate(180deg)}
+#overview {padding-bottom:22px}
+table {border-collapse:collapse;width:100%;font-size:14px}
+td,th {border-bottom:1px solid var(--line);padding:9px 12px;text-align:right;font-weight:440}
+th {background:#f4f7f8;color:#415760;font-weight:560}
+th:first-child,td:first-child {text-align:left}
+.copy {font-size:14px;line-height:1.75;color:#445965;margin:12px 0 0;overflow-wrap:anywhere}
+.copy strong {color:var(--ink);font-weight:600}
+dialog {width:min(686px,94vw);padding:0;border:none;border-radius:16px;color:var(--ink);box-shadow:0 24px 80px #122b3b30;max-height:87dvh;overflow:auto}
+dialog::backdrop {background:#10283266;backdrop-filter:blur(3px)}
+body:has(dialog[open]) {overflow:hidden}
+.modal-top {padding:17px 24px 12px;position:sticky;top:0;z-index:1;background:white}
+.modal-top h2 {font-size:20px}
+.tabs {display:flex;gap:21px;border-bottom:1px solid var(--line);padding:0 24px;background:white;position:sticky;top:63px;z-index:1}
+.tabs button {font-size:14px;padding:7px 0 12px;border-bottom:2px solid transparent;color:var(--muted)}
+.tabs button[aria-pressed=true] {color:var(--green);border-color:var(--green);font-weight:600}
+#content {padding:4px 24px 26px}
+#content h3 {font-size:16px;margin:21px 0 4px}
+#content p {margin-top:6px}
+#content code {font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;display:block;padding:8px 11px;background:var(--soft);border-radius:6px;margin-top:5px}
+#content a {display:inline-block;margin-top:12px;color:var(--deep)}
+#content details {margin-top:10px;border-top:1px solid var(--line)}
+#content summary {display:list-item;list-style:disclosure-closed;font-size:14px;padding:9px 0}
+#content details[open] summary {list-style:disclosure-open}
+.hotkey {display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:13px 0;font-size:14px;gap:8px}
+.hotkey kbd {margin-left:4px}
+@media(max-height:800px) and (min-width:821px) {
+  :root{--row:74px}
+  nav .wrap{min-height:57px}.head{padding:20px 0}.summary{padding-block:14px}.scene{height:38px}
+  .transport{padding-block:13px}#scenes{max-height:calc(100dvh - 253px)}
+}
+@media(max-width:1080px) {
+  :root{--label:148px;--edge:17px}
+  .layout{gap:14px;grid-template-columns:210px 1fr}
+  .label{gap:8px}.scene{padding-inline:8px;gap:5px;grid-template-columns:24px auto auto}
+  .wrap{width:95%}.tip .desk,.head .format{display:none}
+  .side-top{padding-inline:5px}
+}
+@media(max-width:820px) {
+  :root{--row:76px}
+  .layout{display:block}.wrap{width:94%}aside{display:none}
+  #scenePicker{display:block;max-width:45vw;font-size:15px;font-weight:600;background:white;border:1px solid #d6e1e4;border-radius:7px;padding:6px 8px}
+  #sceneTitle,#reflection{display:none}
+  #seek{display:block}.transport{border-top:none}
+  .timeline{border-bottom:1px solid var(--line)}
+  nav .wrap{min-height:55px}.head{padding:21px 0}.actions{gap:7px}
+  .scene-heading{gap:8px}
+}
+@media(max-width:590px) {
+  :root{--edge:13px;--label:119px;--row:73px}
+  .wrap{width:calc(100% - 24px)}
+  .brand{gap:7px;font-size:15px}.brand svg{width:26px}
+  .action{font-size:13px;padding:7px 9px}#keys span,#context,#volume,.time span b,#loop span{display:none}
+  .head{padding:19px 3px}.head p{font-size:14px;margin-top:5px}
+  .panel{border-radius:12px}
+  .label{padding-left:11px;gap:6px;grid-template-columns:24px auto}
+  .label b{font-size:13px}.label small{font-size:10px}.disc{width:24px;height:24px}.disc svg{width:12px}
+  .scene-heading{display:grid;gap:5px}
+  #speakers{font-size:12px;padding-left:3px}
+  .summary{padding:13px var(--edge) 8px}
+  .ruler{font-size:10px}
+  .transport{gap:3px;padding:14px 9px}.controls,.volume{gap:3px}.time,.time span{font-size:12px}
+  .icon{padding:7px}#play{width:39px;height:39px}
+  #loop{padding:8px}#mute{padding:6px}
+  .tip{font-size:12px;flex-wrap:wrap;gap:6px}
+  main{gap:12px}
+  summary{padding:13px 0}summary span{display:block;margin:4px 0 0;font-size:12px}
+  table{font-size:12px}td,th{padding:8px 3px}
+  #content{padding-inline:16px}.tabs,.modal-top{padding-inline:16px}.tabs{gap:16px}
+  .copy{font-size:13px}
+}
+@media(max-width:365px){#mute{display:none}.time,.time span{font-size:11px}.controls{gap:0}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13v6m5-11v16m5-21v26m5-18v10m5-15v20m5-14v8"/></svg>对比试听<span id="context"></span></div>
+    <div class="actions">
+      <button class="action" id="keys" aria-label="快捷键" data-icon="keyboard"><span>快捷键</span></button>
+      <button class="action outline" id="info" data-icon="book">实验详情</button>
+    </div>
+  </div>
+</nav>
+<div class="wrap">
+  <header class="head">
+    <div><h1 id="title"></h1><p id="question"></p></div>
+    <span class="format" data-icon="phones" id="format"></span>
+  </header>
+  <div class="layout">
+    <aside class="panel">
+      <div class="side-top">
+        <h2>场景 <span id="total"></span></h2>
+        <div class="filter"><select id="filter" aria-label="按 r 筛选"><option value="">全部 r</option></select><i data-icon="down"></i></div>
+      </div>
+      <div id="scenes" aria-label="场景列表"></div>
+    </aside>
+    <main>
+      <section class="panel player" aria-label="音频对比">
+        <div class="summary">
+          <div class="scene-heading"><h2 id="sceneTitle"></h2><span id="reflection"></span><select id="scenePicker" aria-label="选择场景"></select><span id="speakers"></span></div>
+          <div class="cluster">
+            <button class="icon outline" id="prev" aria-label="上一个场景" title="上一个场景 (↑)" data-icon="left"></button>
+            <button class="icon outline" id="next" aria-label="下一个场景" title="下一个场景 (↓)" data-icon="right"></button>
+          </div>
+        </div>
+        <div id="tracks" class="timeline">
+          <div id="ruler" class="ruler" aria-hidden="true"></div>
+          <div id="lanes"></div>
+          <div class="overlay"><div id="region" hidden></div><div id="cursor"></div></div>
+        </div>
+        <input id="seek" aria-label="播放位置" type="range" min="0" max="1" step=".001" value="0">
+        <div class="transport">
+          <div class="cluster controls">
+            <button id="play" aria-label="播放" title="播放 / 暂停 (空格)" data-icon="play"></button>
+            <button id="restart" class="icon" aria-label="从头重播" title="从头重播 (Home)" data-icon="restart"></button>
+            <div class="time"><output id="now">0:00.00</output> <span>/ <output id="length"></output></span></div>
+          </div>
+          <div class="cluster volume">
+            <button class="icon" id="loop" data-icon="repeat" aria-pressed="false" title="循环播放 (L)" aria-label="循环播放"><span>循环</span></button>
+            <button class="icon" id="mute" data-icon="volume" aria-label="静音" title="静音 (M)"></button>
+            <input id="volume" aria-label="音量" type="range" min="0" max="1" step="0.01" value="1">
+          </div>
+        </div>
+        <div class="tip">
+          <span id="hint">点击波形定位，拖动选段循环</span><button id="clear" hidden>清除选段</button>
+          <span class="desk" id="shortcuts"></span>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+      </section>
+      <details class="panel" id="brief">
+        <summary><div><strong>条件差异</strong><span id="caption"></span></div><i data-icon="down"></i></summary>
+        <div id="overview"></div>
+      </details>
+    </main>
+  </div>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="modal-top"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="关闭" data-icon="close"></button></div>
+  <div class="tabs" id="tabs"></div><div id="content"></div>
+</dialog>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const {config, scenes, arms, base_hash} = JSON.parse($('data').textContent);
+const conditions = config.conditions;
+function node(tag, text, name) {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (name) el.className = name;
+  return el;
+}
+const icons = {
+  keyboard:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8"/>',
+  book:'<path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/>',
+  phones:'<path d="M3 16v-4a9 9 0 0 1 18 0v4"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/>',
+  left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',
+  play:'<path fill="currentColor" stroke="none" d="M6 4.8Q6 3 7.8 4l12 7q1.8 1 0 2l-12 7Q6 21 6 19.2Z"/>',
+  pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+  restart:'<path d="M4 10a8.5 8.5 0 1 1 1.5 8M4 4v6h6"/>',
+  repeat:'<path d="m16 2 4 4-4 4M4 11V9a3 3 0 0 1 3-3h13M8 22l-4-4 4-4m12-1v2a3 3 0 0 1-3 3H4"/>',
+  volume:'<path d="M3 9v6h4l5 4V5L7 9H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  muted:'<path d="M3 9v6h4l5 4V5L7 9H3zm13 1 5 5m-5 0 5-5"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>'
+};
+function icon(key) {
+  const el = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  el.setAttribute('viewBox','0 0 24 24'); el.setAttribute('aria-hidden','true');
+  el.innerHTML = icons[key];
+  return el;
+}
+document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)));
+$('title').textContent = config.title;
+document.title = config.title + ' · 对比试听';
+$('question').textContent = config.question;
+$('context').textContent = config.context;
+const rates = [...new Set(scenes.flatMap(s => s.tracks.map(t => t.rate)))];
+$('format').append('立体声　·　' + (rates.length === 1 ? rates[0].toLocaleString('en-US') + ' Hz' : '多种采样率')); 
+$('caption').textContent = config.caption || '';
+const pad = n=>String(n).padStart(2,'0');
+const duration = track=>track.frames / track.rate;
+const time = t=>{
+  const cs=Math.round(t*100);
+  return Math.floor(cs/6000)+':'+pad(Math.floor(cs/100)%60)+'.'+pad(cs%100);
+};
+const refl = s=>s.r == null ? '' : 'r = '+s.r.toFixed(2);
+const endTime = s=>Math.max(...s.tracks.map(duration));
+const clamp = (v,min,max)=>Math.min(max,Math.max(min,v));
+const keyRange = '1–'+Math.min(9,conditions.length);
+$('shortcuts').append(node('kbd',keyRange),' 切换音轨　',node('kbd','空格'),' 播放 / 暂停');
+// Only the current scene has media elements. All lanes use the same time origin.
+let sceneIndex=0, active=0, media=[], visible=[], playing=false, position=0;
+let limit=0, looping=false, region=null, drag=null, request=0, frame=0, muted=false;
+const scene=()=>scenes[sceneIndex], track=()=>scene().tracks[active], audio=()=>media[active];
+function drawWaves() {
+  const width=$('ruler').clientWidth;
+  if (!width || !limit) return;
+  $('ruler').replaceChildren();
+  const step = [1,2,3,5,10,15,30,60].find(n=>width*n/limit>46) || Math.ceil(limit/4);
+  for(let t=0;t<limit;t+=step) {
+    const tick=node('span', Math.floor(t/60)+':'+pad(t%60),'tick');
+    tick.style.left=t/limit*100+'%';
+    $('ruler').append(tick);
+  }
+  document.querySelectorAll('.wave canvas').forEach((canvas,i)=>{
+    const w=canvas.clientWidth, h=canvas.clientHeight, ratio=window.devicePixelRatio || 1;
+    canvas.width=Math.round(w*ratio); canvas.height=Math.round(h*ratio);
+    const ctx=canvas.getContext('2d');
+    ctx.scale(ratio,ratio);
+    const item=scene().tracks[i], peaks=item.peaks;
+    const full=w*duration(item)/limit;
+    const bars=Math.min(peaks.length,Math.max(1,Math.floor(full/2.9)));
+    const pitch=full/bars;
+    ctx.lineCap='round'; ctx.lineWidth=Math.max(1,pitch*.66);
+    ctx.strokeStyle=i===active?'#078876':'#879ba9';
+    ctx.beginPath();
+    for(let j=0;j<bars;j++){
+      let peak=0;
+      for(let k=Math.floor(j*peaks.length/bars);k<Math.floor((j+1)*peaks.length/bars);k++) peak=Math.max(peak,peaks[k]);
+      const a=Math.max(.25,peak/255*h*.445), x=(j+.5)*pitch;
+      ctx.moveTo(x,h/2-a); ctx.lineTo(x,h/2+a);
+    }
+    ctx.stroke();
+  });
+}
+function paint() {
+  $('tracks').style.setProperty('--pos', (100*position/limit)+'%');
+  $('now').textContent=time(position);
+  $('seek').value=position;
+}
+function refreshSelection(){
+  $('region').hidden=$('clear').hidden=!region;
+  $('loop').setAttribute('aria-pressed',String(looping));
+  if(region) {
+    $('tracks').style.setProperty('--start',(region[0]/limit*100)+'%');
+    $('tracks').style.setProperty('--end',(region[1]/limit*100)+'%');
+  }
+  $('hint').textContent=region ? (looping?'循环选段　':'已选范围　')+time(region[0])+' – '+time(region[1]) : '点击波形定位，拖动选段循环';
+}
+function display(){
+  $('play').replaceChildren(icon(playing?'pause':'play'));
+  $('play').ariaLabel=playing?'暂停':'播放';
+  document.querySelectorAll('.lane').forEach((lane,i)=>{
+    lane.classList.toggle('active',i===active);
+    const on=playing && i===active;
+    lane.querySelector('.disc').replaceChildren(icon(on?'pause':'play'));
+    const b=lane.querySelector('button');
+    b.setAttribute('aria-pressed',String(i===active));
+    b.ariaLabel=(on?'暂停 ':'播放 ')+conditions[i].label;
+  });
+  document.querySelectorAll('.scene').forEach(b=>b.classList.toggle('playing',playing && +b.value===sceneIndex));
+  $('length').textContent=time(duration(track()));
+  $('seek').max=duration(track());
+  refreshSelection(); paint();
+}
+function stop(){
+  ++request;
+  cancelAnimationFrame(frame);
+  if(audio()){
+    if(!audio().paused) position=audio().currentTime;
+    audio().pause();
+  }
+  playing=false;
+}
+function pause(){stop();display()}
+function errorMessage(){
+  pause();
+  $('notice').textContent='无法播放 '+track().src+'。请确认原始 WAV 在试听包中，或重新加载页面。';
+  $('notice').hidden=false;
+}
+function updateClock(){
+  if(!playing || audio().paused || audio().seeking) return;
+  position=audio().currentTime;
+  if(looping && region && position>=region[1]) {
+    position=region[0]; audio().currentTime=position;
+  }
+  paint();
+}
+function tick() {
+  updateClock();
+  if(playing) frame=requestAnimationFrame(tick);
+}
+function start(i=active,at=playing?audio().currentTime:position){
+  const changed=i!==active;
+  stop(); active=i;
+  const a=audio(), end=duration(track()), seq=request;
+  if(changed) drawWaves();
+  if(looping && region && (at<region[0] || at>=region[1])) at=region[0];
+  if(at>=end-.001) at=looping && region?region[0]:0;
+  position=clamp(at,0,end);
+  $('notice').hidden=true;
+  if(a.error) {errorMessage();return}
+  // Setting the start position before metadata is supported for freshly loaded media.
+  a.currentTime=position;
+  playing=true; display();
+  a.play().then(()=>{
+    if(seq===request) frame=requestAnimationFrame(tick);
+  }).catch(()=>{if(seq===request) errorMessage()});
+}
+function toggle(){playing?pause():start()}
+function seek(t) {
+  const end=duration(track());
+  position=clamp(t,0,end);
+  if(region && (position<region[0] || position>=region[1])) {
+    looping=false;refreshSelection();
+  }
+  audio().currentTime=position;paint();
+}
+function moveScene(delta) {
+  const next=visible[visible.indexOf(sceneIndex)+delta];
+  if(next!==undefined) loadScene(next);
+}
+function loadScene(index){
+  stop();
+  media.forEach(a=>{a.onerror=a.onended=a.ontimeupdate=null;a.removeAttribute('src');a.load()});
+  sceneIndex=index;position=0;drag=null;
+  if(region) looping=false;
+  region=null;limit=endTime(scene());
+  $('sceneTitle').textContent='场景 '+pad(index+1);
+  $('scenePicker').value=index;
+  $('reflection').textContent=refl(scene());$('reflection').hidden=scene().r==null;
+  $('speakers').textContent=scene().speakers.join('   ×   ') || scene().sample;
+  $('speakers').title=scene().sample;
+  $('prev').disabled=visible.indexOf(index)<=0;
+  $('next').disabled=visible.indexOf(index)===visible.length-1;
+  $('notice').hidden=true;
+  document.querySelectorAll('.scene').forEach(b=>{
+    const on=+b.value===index;
+    b.setAttribute('aria-current',String(on));
+    if(on) {
+      const list=$('scenes'), box=b.getBoundingClientRect(), view=list.getBoundingClientRect();
+      if(box.top<view.top) list.scrollTop-=view.top-box.top;
+      if(box.bottom>view.bottom) list.scrollTop+=box.bottom-view.bottom;
+    }
+  });
+  media=scene().tracks.map(item=>{
+    const a=new Audio();
+    a.preload='auto'; a.volume=+$('volume').value;a.muted=muted;
+    a.onerror=()=>{if(a===audio()) errorMessage()};
+    a.ontimeupdate=()=>{if(a===audio()) updateClock()};
+    a.onended=()=>{
+      if(a!==audio() || !playing) return;
+      if(looping) start(active,region?region[0]:0);
+      else {stop();position=0;display()}
+    };
+    a.src=item.src;
+    return a;
+  });
+  display();drawWaves();
+}
+function listScenes() {
+  $('scenes').replaceChildren();visible=[];
+  scenes.forEach((s,i)=>{
+    if($('filter').value && String(s.r)!==$('filter').value) return;
+    visible.push(i);
+    const b=node('button',null,'scene');b.value=i;b.title=s.sample;
+    b.append(node('span',pad(i+1),'index mono'),node('span',refl(s)||'场景 '+pad(i+1)),
+             node('span',endTime(s).toFixed(2)+' s','duration'));
+    b.onclick=()=>{if(i!==sceneIndex) loadScene(i)};
+    $('scenes').append(b);
+  });
+  $('total').textContent=visible.length;
+  if(!visible.includes(sceneIndex) || !media.length) loadScene(visible[0]);
+  else {
+    $('scenes').querySelector('[value="'+sceneIndex+'"]').setAttribute('aria-current','true');
+    $('prev').disabled=visible.indexOf(sceneIndex)<=0;
+    $('next').disabled=visible.indexOf(sceneIndex)===visible.length-1;
+    display();
+  }
+}
+const values=[...new Set(scenes.map(s=>s.r).filter(r=>r!=null))].sort((a,b)=>a-b);
+if(!values.length) $('filter').parentElement.hidden=true;
+values.forEach(r=>$('filter').add(new Option('r = '+r.toFixed(2),String(r))));
+scenes.forEach((s,i)=>$('scenePicker').add(new Option('场景 '+pad(i+1)+'　'+refl(s)+'  ▾',i)));
+$('filter').onchange=()=>{listScenes();if(!tabFocus) $('filter').blur()};
+$('scenePicker').onchange=()=>{
+  const index=+$('scenePicker').value;
+  $('filter').value='';listScenes();loadScene(index);
+  if(!tabFocus) $('scenePicker').blur();
+};
+$('prev').onclick=()=>moveScene(-1); $('next').onclick=()=>moveScene(1);
+$('play').onclick=toggle;
+$('restart').onclick=()=>start(active,looping && region?region[0]:0);
+$('loop').onclick=()=>{
+  looping=!looping;
+  if(looping && region && (position<region[0]||position>=region[1])) seek(region[0]);
+  refreshSelection();
+};
+$('clear').onclick=()=>{region=null;looping=false;refreshSelection()};
+$('seek').oninput=e=>seek(+e.target.value);
+function volume(){
+  const v=+$('volume').value;
+  media.forEach(a=>{a.volume=v;a.muted=muted});
+  $('mute').replaceChildren(icon(muted||!v?'muted':'volume'));
+  $('mute').title=$('mute').ariaLabel=muted||!v?'取消静音 (M)':'静音 (M)';
+}
+$('volume').oninput=()=>{muted=false;volume()};
+$('mute').onclick=()=>{
+  if(+$('volume').value===0){$('volume').value=1;muted=false}
+  else muted=!muted;
+  volume();
+};
+conditions.forEach((condition,i)=>{
+  const lane=node('div',null,'lane'),button=node('button',null,'label'),text=node('span');
+  button.title=(i<9? (i+1)+' · ':'')+condition.label;
+  button.append(node('span',null,'disc'),text);
+  text.append(node('b',condition.label),node('small',condition.note));
+  button.onclick=()=>i===active?toggle():start(i);
+  const wave=node('div',null,'wave');
+  wave.append(node('canvas'));
+  const point=e=>{
+    const rect=wave.getBoundingClientRect();
+    return clamp((e.clientX-rect.left)/rect.width*limit,0,duration(scene().tracks[i]));
+  };
+  wave.onpointerdown=e=>{
+    if(e.button!==0 || !e.isPrimary) return;
+    wave.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId, from:point(e), x:e.clientX, old:region, loop:looping};
+  };
+  wave.onpointermove=e=>{
+    if(!drag || drag.id!==e.pointerId || Math.abs(e.clientX-drag.x)<5) return;
+    const t=point(e);
+    region=[Math.min(drag.from,t),Math.max(drag.from,t)];
+    looping=false;refreshSelection();
+  };
+  wave.onpointercancel=e=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    region=drag.old;looping=drag.loop;drag=null;refreshSelection();
+  };
+  wave.onpointerup=e=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    const t=point(e), first=drag.from;
+    const select=Math.abs(e.clientX-drag.x)>=5 && Math.abs(t-first)>=.08;
+    region=drag.old;looping=drag.loop;drag=null;
+    if(select){
+      region=[Math.min(first,t),Math.max(first,t)];looping=true;start(i,region[0]);
+    } else {
+      if(region && (t<region[0]||t>=region[1])) {region=null;looping=false}
+      start(i,t);
+    }
+  };
+  lane.append(button,wave);$('lanes').append(lane);
+});
+listScenes();
+new ResizeObserver(drawWaves).observe($('ruler'));
+// Keep the compact comparison separate from complete, copyable experiment notes.
+function paragraph(parent,text){
+  if(text) parent.append(node('p',text,'copy'));
+}
+function comparison(parent){
+  const models=conditions.filter(c=>c.facts);
+  const keys=[...new Set(models.flatMap(c=>Object.keys(c.facts)))];
+  if(keys.length){
+    const grid=node('table');
+    const row=grid.insertRow();
+    ['条件',...keys].forEach(k=>row.append(node('th',k)));
+    models.forEach(c=>{
+      const r=grid.insertRow();
+      r.insertCell().textContent=c.label;
+      keys.forEach(k=>r.insertCell().textContent=c.facts[k]??'未知');
+    });
+    parent.append(grid);
+  }
+  paragraph(parent,config.common);
+}
+comparison($('overview'));
+const modal=$('modal'), content=$('content');
+function section(title,body) {
+  content.append(node('h3',title)); paragraph(content,body);
+}
+function source(parent,title,value) {
+  if(!value) return;
+  paragraph(parent,title);
+  parent.append(node('code',value));
+}
+const panels={
+  '对比':()=>{
+    comparison(content);
+    config.comparisons.forEach(c=>section(c.title,c.body));
+    conditions.filter(c=>c.description).forEach(c=>section(c.label,c.description));
+  },
+  '实验与处理':()=>{
+    config.sections.forEach(s=>{
+      section(s.title);s.items.forEach(t=>paragraph(content,t));
+    });
+    section('音频格式',config.format);
+  },
+  '场景与来源':()=>{
+    section('场景 '+pad(sceneIndex+1)+'　'+refl(scene()),scene().sample);
+    paragraph(content,config.selection);
+    section('文件来源',config.provenance);
+    const link=node('a','打开原始 manifest.json'); link.href='manifest.json';link.target='_blank';link.rel='noopener';
+    content.append(link);
+    source(content,'参考 SHA-256',base_hash);
+    conditions.forEach((c,i)=>{
+      const el=node('details'), t=scene().tracks[i], arm=arms[c.id];
+      el.append(node('summary',c.label+'　·　'+t.frames.toLocaleString('en-US')+' 个采样点'));
+      source(el,'原文件',t.source);source(el,'本地 WAV',decodeURIComponent(t.src));
+      source(el,'WAV SHA-256',t.sha256);
+      source(el,'Checkpoint',arm?.checkpoint);source(el,'Checkpoint SHA-256',arm?.checkpoint_sha256);
+      content.append(el);
+    });
+  }
+};
+function showTab(name) {
+  Array.from($('tabs').children).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===name)));
+  content.replaceChildren();panels[name]();modal.scrollTop=0;
+}
+for(const name of Object.keys(panels)){
+  const button=node('button',name);button.onclick=()=>showTab(name);$('tabs').append(button);
+}
+$('info').onclick=()=>{
+  $('modalTitle').textContent='实验详情';$('tabs').hidden=false;
+  showTab('对比');modal.showModal();
+};
+$('keys').onclick=()=>{
+  $('modalTitle').textContent='快捷键';$('tabs').hidden=true;content.replaceChildren();
+  for(const [name,...keys] of [
+    ['播放或暂停','空格'],['切换音轨，保留播放位置',keyRange],['上一个或下一个场景','↑','↓'],
+    ['后退或前进 1 秒','←','→'],['从头或选段起点重播','Home'],['循环播放','L'],
+    ['清除选段','Esc'],['静音或取消静音','M'],['查看快捷键','?']
+  ]) {
+    const row=node('div',name,'hotkey'),keysEl=node('span');
+    keys.forEach(k=>keysEl.append(node('kbd',k)));row.append(keysEl);content.append(row);
+  }
+  paragraph(content,'点击音轨左侧的按钮切换条件。点击波形可从指定位置播放，拖动波形可选段循环。切换音轨时按秒保留位置。');
+  modal.showModal();modal.scrollTop=0;
+};
+$('close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{
+  const r=modal.getBoundingClientRect();
+  if(e.target===modal && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)) modal.close();
+});
+// Keep keyboard activation for Tab users, but do not re-trigger the last mouse click.
+let tabFocus=false;
+document.addEventListener('pointerdown',()=>{tabFocus=false},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab') tabFocus=true;
+  if(modal.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing) return;
+  if(e.target.matches('select,input') && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
+  if(e.key===' ' && (e.target.matches('select') || (tabFocus && e.target.matches('summary,button')))) return;
+  const key=e.key.toLowerCase();
+  const actions={
+    ' ':toggle, arrowup:()=>moveScene(-1), arrowdown:()=>moveScene(1),
+    arrowleft:()=>seek(position-1), arrowright:()=>seek(position+1),
+    home:()=>$('restart').click(),l:()=>$('loop').click(),m:()=>$('mute').click(),
+    escape:()=>$('clear').click(), '?':()=>$('keys').click()
+  };
+  const action=/^[1-9]$/.test(key) && +key<=conditions.length ? ()=>start(+key-1) : actions[key];
+  if(!action) return;
+  if(!tabFocus && e.target.matches('button,summary')) e.target.blur();
+  tabFocus=false;
+  e.preventDefault();
+  if(!e.repeat||key==='arrowleft'||key==='arrowright') action();
+});
+</script>
+</body>
+</html>

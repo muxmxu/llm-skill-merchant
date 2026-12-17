@@ -1,0 +1,20 @@
+title = "Audio comparison"
+context = "Synthetic example"
+question = "Compare the two conditions."
+caption = "Synthetic signals"
+common = "Both conditions use the same scene."
+selection = "Two synthetic scenes."
+format = "Stereo 16-bit PCM WAV."
+provenance = "Generated locally by the example script."
+comparisons = []
+sections = []
+
+[[conditions]]
+id = "reference"
+label = "Reference"
+note = "Synthetic signal"
+
+[[conditions]]
+id = "variant"
+label = "Variant"
+note = "Synthetic signal"

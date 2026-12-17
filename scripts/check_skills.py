@@ -280,8 +280,9 @@ def check_manifests(root: Path, errors: list[str]) -> None:
 
 def check_repo(root: Path, errors: list[str]) -> RepoState:
     skill_paths = sorted(root.glob("plugins/*/skills/*/SKILL.md"))
-    if len(skill_paths) != 15:
-        add_error(errors, root / "plugins", f"expected exactly fifteen SKILL.md files (found {len(skill_paths)})")
+    expected_count = 19 if (root / ".agents/plugins/marketplace.json").is_file() else 16
+    if len(skill_paths) != expected_count:
+        add_error(errors, root / "plugins", f"expected exactly {expected_count} SKILL.md files (found {len(skill_paths)})")
     skills: list[Skill] = []
     for path in skill_paths:
         parsed = parse_skill(path, errors)
