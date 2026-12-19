@@ -172,6 +172,15 @@ The section holds no log hash and no entry type. The round starts at 1 and rises
 
 ## Recording
 
+When the private journal is configured in index-only mode (`allow_log_quotes`
+omitted or false), its privacy rule
+supersedes instructions below and elsewhere in this loop to quote messages into
+task files. This includes manual transcription. Record the decision, scope,
+author, uncertainty, conditions, changed or revoked authorizations and
+confirmed outcomes in your own words, without copying original messages. Do not
+send raw transcript pointers to another node. If missing evidence has material
+consequences, stop and ask the human. The loop's gates remain unchanged.
+
 When the three files are written inside an active loop topic:
 
 - Stage change: one worklog entry, titled with the date and time and the stage change from the old stage to the new one, with a body of at most three lines (reason, artifact paths, the authorization it rests on). The first one puts the entry type in place of the old stage and also carries the skipped stages with their basis. In the STATUS file only the changed lines of the loop section are edited.
