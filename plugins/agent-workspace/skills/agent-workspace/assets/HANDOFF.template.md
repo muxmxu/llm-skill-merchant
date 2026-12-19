@@ -5,7 +5,7 @@ Last updated: <YYYY-MM-DD>
 ## Read first
 
 1. `STATUS.md` in this directory — current step.
-2. `worklog.md` — top/current or named entries; search older headings as needed.
+2. Relevant named `worklog.md` entries when needed.
 3. <external protocol / contract / prior directory this work depends on>
 
 ## Minimum context
@@ -19,5 +19,4 @@ anywhere else. Do not restate the worklog.>
 - <what is blocked on a ruling, and what the options are. Write "nothing" if
   nothing is.>
 
-<!-- Pointers, not copies. Rewrite this file to the current moment at each
-     handoff rather than appending to it. -->
+<!-- Pointers, not copies. Update only when extra handoff context changes. -->

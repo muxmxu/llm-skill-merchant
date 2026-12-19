@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Private, opt-in session journal. Hook failures never interrupt the host."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -194,6 +195,262 @@ def selected_quote(rows, prompt_id, line_spec, session_id):
     return lines[start-1:end]
 
 
+def task_hash(c, value):
+    task = Path(value).absolute()
+    if task.is_symlink() or task.resolve() != task or task.parent != c['records'] or not task.is_dir():
+        raise ValueError('invalid task')
+    owner = c['owners'] / task.name
+    if owner.is_symlink() or not owner.is_file() or owner.read_text(encoding='utf-8').split()[0] != c['node']:
+        raise ValueError('owner mismatch')
+    return hashlib.sha256(str(task).encode('utf-8')).hexdigest()
+
+
+def instant(value):
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError('invalid timestamp')
+    parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError('timezone required')
+    return parsed.astimezone(timezone.utc)
+
+
+def search(db, c, a, cutoff):
+    if not 1 <= a.limit <= 100:
+        raise ValueError('invalid limit')
+    after, before = instant(a.after), instant(a.before)
+    if after and before and after >= before:
+        raise ValueError('invalid range')
+    keyword = None
+    if a.keyword:
+        keyword = sys.stdin.read(4097)
+        if len(keyword) > 4096 or not keyword:
+            raise ValueError('invalid keyword')
+        keyword = keyword.rstrip('\r\n').casefold()
+        if not keyword:
+            raise ValueError('invalid keyword')
+    if a.task:
+        sessions = [r[0] for r in db.execute('SELECT session FROM bindings WHERE task_hash=?', (task_hash(c, a.task),))]
+    else:
+        sessions = [session(a.session)]
+    incomplete = not sessions
+    groups = {}
+    for s in sessions:
+        hosts = db.execute('SELECT DISTINCT host FROM events WHERE session=? AND stamp>=?', (s, cutoff)).fetchall()
+        if len(hosts) != 1 or hosts[0][0] not in ('claude', 'codex'):
+            incomplete = True
+            continue
+        rows = db.execute("SELECT e.id,e.source,e.host,e.ref,e.prompt FROM events e JOIN proofs p ON p.id=e.id WHERE e.session=? AND e.kind='UserPromptSubmit' AND e.stamp>=?", (s, cutoff)).fetchall()
+        count = db.execute("SELECT COUNT(*) FROM events WHERE session=? AND kind='UserPromptSubmit' AND stamp>=?", (s, cutoff)).fetchone()[0]
+        if count != len(rows):
+            incomplete = True
+        if not rows:
+            incomplete = True
+        for ident, source, host, ref, digest in rows:
+            if not source or not valid(ref) or not digest:
+                incomplete = True
+                continue
+            groups.setdefault((source, host, s), []).append((ident, ref, digest))
+    results = []
+    truncated = False
+    for (source, host, s), indexed in groups.items():
+        allowed = Path.home() / ('.claude/projects' if host == 'claude' else '.codex/sessions')
+        path = Path(source)
+        if not inside(path, allowed) or not path.is_file():
+            incomplete = True
+            continue
+        refs = {}
+        for ident, ref, digest in indexed:
+            refs.setdefault(ref, []).append((ident, digest))
+        found = {ident: [] for entries in refs.values() for ident, _ in entries}
+        assistants = {ident: [] for entries in refs.values() for ident, _ in entries}
+        assistant_truncated = set()
+        assistant_count = 0
+        def candidate(ident, role, value, stamp):
+            nonlocal incomplete
+            try:
+                when = instant(stamp)
+                if when is None:
+                    raise ValueError('missing timestamp')
+            except (TypeError, ValueError):
+                incomplete = True
+                return None
+            folded = value.casefold()
+            if (after and when < after) or (before and when >= before) or (keyword is not None and keyword not in folded):
+                return None
+            item = {'timestamp': when.isoformat(), 'role': role, 'id': ident, 'session': s, 'host': host}
+            if a.excerpt:
+                folded_pos = folded.find(keyword) if keyword else 0
+                pos, offset = 0, 0
+                for char in value:
+                    if offset + len(char.casefold()) > folded_pos:
+                        break
+                    offset += len(char.casefold())
+                    pos += 1
+                start = max(0, pos - 80)
+                item['excerpt'] = value[start:start + 240]
+                item['clipped'] = start > 0 or start + 240 < len(value)
+            return item
+        active = None
+        verified_user = None
+        invalid_session = False
+        verified_session = False
+        try:
+            with path.open(encoding='utf-8') as f:
+                for line in f:
+                    try:
+                        row = json.loads(line)
+                        if not isinstance(row, dict):
+                            incomplete = True
+                            active = None
+                            verified_user = None
+                            continue
+                    except (ValueError, UnicodeError):
+                        incomplete = True
+                        active = None
+                        verified_user = None
+                        continue
+                    if host == 'claude':
+                        ref = row.get('promptId')
+                        if (a.role in ('assistant', 'all') and row.get('type') == 'assistant'
+                                and row.get('sessionId') in (None, s) and not ref
+                                and not row.get('isMeta') and not row.get('isSidechain')):
+                            incomplete = True
+                        if ref not in refs or row.get('isMeta') or row.get('isSidechain'):
+                            continue
+                        message = row.get('message')
+                        if not isinstance(message, dict):
+                            incomplete = True
+                            continue
+                        origin = row.get('origin')
+                        session_ok = (row.get('sessionId') == s and row.get('rowSource') == 'local') if origin is None else (isinstance(origin, dict) and origin.get('kind') == 'human' and row.get('sessionId') in (None, s))
+                        role_ok = message.get('role') == 'user' or (message.get('role') is None and isinstance(origin, dict) and origin.get('kind') == 'human')
+                        if row.get('type') == 'user' and session_ok and role_ok:
+                            value = content_text(message.get('content'), host)
+                            if value is not None:
+                                digest = hashlib.sha256(value.encode('utf-8')).hexdigest()
+                                for ident, expected in refs[ref]:
+                                    if digest == expected:
+                                        found[ident].append(candidate(ident, 'user', value, row.get('timestamp')))
+                                        if len(found[ident]) > 1:
+                                            found[ident] = found[ident][:2]
+                            else:
+                                incomplete = True
+                        elif row.get('type') == 'assistant' and row.get('sessionId') == s and message.get('role') == 'assistant':
+                            content = message.get('content')
+                            if isinstance(content, list):
+                                texts = [x.get('text') for x in content if isinstance(x, dict) and x.get('type') == 'text' and isinstance(x.get('text'), str)]
+                                if a.role in ('assistant', 'all') and any(not isinstance(x, dict) or (x.get('type') == 'text' and not isinstance(x.get('text'), str)) for x in content):
+                                    incomplete = True
+                                if texts and len(refs[ref]) == 1:
+                                    ident = refs[ref][0][0]
+                                    item = candidate(ident, 'assistant', '\n'.join(texts), row.get('timestamp'))
+                                    if item is not None:
+                                        if assistant_count >= 4096:
+                                            incomplete = True
+                                            truncated = True
+                                        else:
+                                            assistants[ident].append(item)
+                                            assistant_count += 1
+                                            if len(assistants[ident]) > a.limit:
+                                                assistant_truncated.add(ident)
+                                                assistants[ident] = sorted(assistants[ident], key=lambda x: x['timestamp'], reverse=True)[:a.limit]
+                                                assistant_count -= 1
+                                elif texts:
+                                    incomplete = True
+                            elif a.role in ('assistant', 'all'):
+                                incomplete = True
+                    else:
+                        payload = row.get('payload')
+                        if row.get('type') == 'session_meta':
+                            active = None
+                            verified_user = None
+                            if not isinstance(payload, dict) or (payload.get('id') is not None and payload.get('id') != s):
+                                invalid_session = True
+                            elif payload.get('id') == s:
+                                verified_session = True
+                            continue
+                        if not isinstance(payload, dict):
+                            active = None
+                            verified_user = None
+                            incomplete = True
+                            continue
+                        if row.get('type') == 'event_msg' and payload.get('type') == 'task_started':
+                            active = payload.get('turn_id') if payload.get('turn_id') in refs else None
+                            verified_user = None
+                        elif row.get('type') == 'event_msg' and payload.get('type') in ('task_complete', 'turn_aborted'):
+                            active = None
+                            verified_user = None
+                        elif (not active and row.get('type') == 'response_item' and payload.get('type') == 'message'
+                              and payload.get('role') == 'assistant' and payload.get('phase') != 'analysis'
+                              and a.role in ('assistant', 'all')):
+                            incomplete = True
+                        elif active and row.get('type') == 'response_item' and payload.get('type') == 'message':
+                            if payload.get('role') == 'user':
+                                value = content_text(payload.get('content'), host)
+                                verified_user = None
+                                if value is not None:
+                                    digest = hashlib.sha256(value.encode('utf-8')).hexdigest()
+                                    matches = [ident for ident, expected in refs[active] if digest == expected]
+                                    if len(matches) == 1:
+                                        verified_user = matches[0]
+                                        found[verified_user].append(candidate(verified_user, 'user', value, row.get('timestamp')))
+                                        found[verified_user] = found[verified_user][:2]
+                                    elif len(matches) > 1:
+                                        incomplete = True
+                                else:
+                                    incomplete = True
+                            elif payload.get('role') == 'assistant' and payload.get('phase') in ('commentary', 'final_answer') and verified_user:
+                                content = payload.get('content')
+                                if isinstance(content, list) and all(isinstance(x, dict) and x.get('type') == 'output_text' and isinstance(x.get('text'), str) for x in content):
+                                    item = candidate(verified_user, 'assistant', '\n'.join(x['text'] for x in content), row.get('timestamp'))
+                                    if item is not None:
+                                        if assistant_count >= 4096:
+                                            incomplete = True
+                                            truncated = True
+                                        else:
+                                            assistants[verified_user].append(item)
+                                            assistant_count += 1
+                                            if len(assistants[verified_user]) > a.limit:
+                                                assistant_truncated.add(verified_user)
+                                                assistants[verified_user] = sorted(assistants[verified_user], key=lambda x: x['timestamp'], reverse=True)[:a.limit]
+                                                assistant_count -= 1
+                                elif a.role in ('assistant', 'all'):
+                                    incomplete = True
+                            elif (payload.get('role') == 'assistant' and a.role in ('assistant', 'all')
+                                  and payload.get('phase') not in ('analysis', 'commentary', 'final_answer')):
+                                incomplete = True
+                            elif (payload.get('role') == 'assistant' and a.role in ('assistant', 'all')
+                                  and payload.get('phase') in ('commentary', 'final_answer') and not verified_user):
+                                incomplete = True
+            if invalid_session or (host == 'codex' and not verified_session):
+                incomplete = True
+                continue
+            for ref, entries in refs.items():
+                for ident, digest in entries:
+                    if len(found[ident]) != 1:
+                        incomplete = True
+                        continue
+                    candidates = []
+                    if a.role in ('user', 'all') and found[ident][0] is not None:
+                        candidates.append(found[ident][0])
+                    if a.role in ('assistant', 'all'):
+                        candidates.extend(assistants[ident])
+                        if ident in assistant_truncated:
+                            truncated = True
+                    for item in candidates:
+                        results.append(item)
+                        results.sort(key=lambda x: x['timestamp'], reverse=True)
+                        if len(results) > a.limit:
+                            truncated = True
+                        del results[a.limit:]
+        except (OSError, UnicodeError):
+            incomplete = True
+    results.sort(key=lambda x: x['timestamp'], reverse=True)
+    print(json.dumps({'results': results, 'incomplete': incomplete, 'truncated': truncated}, ensure_ascii=False))
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='command', required=True)
@@ -201,6 +458,13 @@ def main():
     r = sub.add_parser('recent'); r.add_argument('--session'); r.add_argument('--since'); r.add_argument('--limit', type=int, default=8); r.add_argument('--prompts', action='store_true')
     q = sub.add_parser('quote'); q.add_argument('prompt_id'); q.add_argument('--lines', required=True); q.add_argument('--session')
     k = sub.add_parser('checkpoint'); k.add_argument('task_dir'); k.add_argument('--title', required=True); k.add_argument('--quote'); k.add_argument('--lines'); k.add_argument('--session')
+    b = sub.add_parser('bind'); b.add_argument('task_dir'); b.add_argument('--session')
+    f = sub.add_parser('search')
+    selector = f.add_mutually_exclusive_group()
+    selector.add_argument('--task'); selector.add_argument('--session')
+    f.add_argument('--after'); f.add_argument('--before'); f.add_argument('--keyword', action='store_true')
+    f.add_argument('--limit', type=int, default=8); f.add_argument('--role', choices=['user', 'assistant', 'all'], default='all')
+    f.add_argument('--excerpt', action='store_true')
     a = parser.parse_args()
     if a.command == 'hook':
         try:
@@ -211,9 +475,12 @@ def main():
     c = config()
     if not inside(os.getcwd(), c['root']):
         raise ValueError('outside workspace')
-    s = session(a.session)
     db = database(c)
     cutoff = int(time.time()) - c['retention_days'] * 86400
+    if a.command == 'search':
+        search(db, c, a, cutoff)
+        return
+    s = session(a.session)
     hosts = db.execute('SELECT DISTINCT host FROM events WHERE session=? AND stamp>=? LIMIT 2', (s, cutoff)).fetchall()
     if len(hosts) > 1:
         raise ValueError('ambiguous session')
@@ -252,6 +519,19 @@ def main():
     owner = c['owners'] / task.name
     if owner.is_symlink() or not owner.is_file() or owner.read_text(encoding='utf-8').split()[0] != c['node']:
         raise ValueError('owner mismatch')
+    if a.command == 'bind':
+        db.execute('BEGIN IMMEDIATE')
+        hosts = db.execute('SELECT DISTINCT host FROM events WHERE session=? AND stamp>=? LIMIT 2', (s, cutoff)).fetchall()
+        proof = db.execute('SELECT 1 FROM events e JOIN proofs p ON e.id=p.id WHERE e.session=? AND e.stamp>=? LIMIT 1', (s, cutoff)).fetchone()
+        if len(hosts) != 1 or not proof:
+            raise ValueError('session lacks main event')
+        task_hash = hashlib.sha256(str(task).encode('utf-8')).hexdigest()
+        binding = db.execute('SELECT task_hash FROM bindings WHERE session=?', (s,)).fetchone()
+        if binding and binding[0] != task_hash:
+            raise ValueError('session already bound')
+        db.execute('INSERT OR IGNORE INTO bindings VALUES (?,?)', (s, task_hash))
+        db.commit()
+        return
     if not a.title.strip() or '\n' in a.title or '\r' in a.title:
         raise ValueError('invalid title')
     body = sys.stdin.read(16385)

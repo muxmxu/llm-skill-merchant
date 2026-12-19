@@ -8,7 +8,7 @@ The dispatcher fills in the braces below and changes nothing else. Angle bracket
 - Log under check: {log path}
 - Lines in scope (written or changed in this delivery): {line ranges, or "whole file"}
 - Source list from the writer: {source list path}
-- The human's material (inside the research loop: the worklog path and the titles of the entries the log was written from; outside it: the source material the writer was given): {paths and entry titles, or "none"}
+- The human's material (approved source artifacts and source material the writer was given; use local recovery when needed and permitted): {source paths, or "none"}
 - Clause map: the section `<log check clauses>` in {contract path}
 - Recomputation script and raw result files, when the log carries experiment numbers: {paths, or "none"}
 - Triage seat only, the seat reports that have arrived: {report paths}

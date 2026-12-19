@@ -23,4 +23,4 @@ short list. A fresh session reads this first.>
 
 <!-- Headings follow the workspace's working language. Edit only the parts
      that changed; do not rewrite this file each session. If it grows past a
-     screen or two, the history belongs in worklog.md. -->
+     screen or two, keep only current state and pointers here. -->

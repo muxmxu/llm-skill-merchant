@@ -9,7 +9,7 @@
 ## 1. Standing
 
 1. The loop runs on the main thread only. Tiers and work modes of dispatched sub-agents follow the orchestration contract.
-2. No topic state file is added. Stage, round, authorizations and the contracts of the current stage live in the loop section of the topic's STATUS file; the human's rulings and the log material live in worklog entries.
+2. No topic state file is added. Stage, round, authorizations and the contracts of the current stage live in the loop section of the topic's STATUS file; key decisions and failures worth avoiding live in the worklog; approved research artifacts and local recovery supply source material.
 3. TODO: any routine that takes precedence over the loop (for example a multi-node start-of-work routine), or "none".
 
 ## 2. Skill interface
@@ -51,7 +51,7 @@ The loop section is written with this template; fields and their order are fixed
 - Watch: {script, log, wake condition}, or none
 ```
 
-Worklog entry titles. Stage change: TODO (example: `{date and time} (stage change: {old stage} -> {new stage})`). Convergence check: TODO (example: `{date and time} (convergence check)`).
+Routine stage changes and convergence checks do not require worklog entries.
 
 ## 3. Standing authorizations
 
@@ -109,5 +109,5 @@ Worklog entry titles. Stage change: TODO (example: `{date and time} (stage chang
 | Acknowledgement time limit after kickoff | TODO |
 | Time cap of a batch | TODO |
 | Tolerance for failed polls | TODO: when repeated failures are reported |
-| `<recovery read budget>` | TODO: total lines for Recovery steps 1 to 5, and the limit for the worklog read |
+| `<recovery read budget>` | TODO: total lines for recovery reads, if applicable |
 | `<bus review rounds>` | TODO: cap on rework rounds of the bus review |

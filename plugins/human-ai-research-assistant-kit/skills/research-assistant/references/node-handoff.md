@@ -71,7 +71,7 @@ A record that does not exist in the committed version (`git show` fails) means n
 They change order and add checks; they add no permission:
 
 1. Reachability, login and kit-version probes, and on `<canonical node>` the vault readiness check, run before anything is written or pushed. A failed probe here leaves the ownership where it is.
-2. The vault step runs before the three files are written, so `HANDOFF.md` can name its commit.
+2. The vault step runs before the handoff files are updated, so `HANDOFF.md` can name its commit.
 3. The target is prepared over ssh (`<in>` there) while the human is still at this node.
 4. The ownership check reads a freshly fetched copy of the center's owner record (Departure item 5), because `<status>` does not touch the network.
 
@@ -98,7 +98,7 @@ All must hold before step 1. A miss ends the pipeline with nothing written or pu
 9. Memory path (a warning, not a stop): `<memory check>` yields the expected value. Anything else, a missing file or a missing key included, means this node's memory entries are not in `<state repo>` and `<handoff>` does not carry them: say so in the report. Never copy memory files by hand.
 10. Kit version on the target (a warning, not a stop; same skip as items 7 and 8): `<kit probe>` over ssh. The command `/takeover` exists only from `<kit min version>` on. Nothing printed, or a failed command, means unknown: step 6 then gives both first messages.
 
-When the human states that they verified the target themselves, items 7, 8 and 10 and Departure step 5 are skipped and the statement is recorded in the worklog entry.
+When the human states that they verified the target themselves, items 7, 8 and 10 and Departure step 5 are skipped and the statement is recorded in HANDOFF.
 
 ### Arrival
 
@@ -137,7 +137,7 @@ Record both lists for step 3 (a missing upstream is recorded as such). Nothing i
 
 ### Step 3: three files
 
-Follow trigger T5 of the `agent-workspace` skill for the task directory found in the preconditions: update `worklog.md`, `STATUS.md` and `HANDOFF.md`, and rewrite `HANDOFF.md` as of now instead of appending. The content comes from this session's own knowledge; the human is not asked to dictate it. `HANDOFF.md` must hold:
+Follow the handoff guidance of the `agent-workspace` skill for the task directory found in the preconditions: update `STATUS.md` and rewrite `HANDOFF.md` as of now instead of appending; update `worklog.md` only for a key decision or failure worth avoiding. The content comes from this session's own knowledge; the human is not asked to dictate it. `HANDOFF.md` must hold:
 
 - the three sections under `<handoff headings>`, each non-empty ("nothing" is a valid entry for waiting on the human; add the next-step heading when the file has none);
 - the target node and the time; this line also makes `HANDOFF.md` differ from its previous version, which is how the arrival lookup (a `HANDOFF.md` changed by the update) finds this directory;
@@ -150,7 +150,7 @@ Follow trigger T5 of the `agent-workspace` skill for the task directory found in
 
 Do not try to record the ownership commit that `<handoff>` will create; it postdates the file. Before going on, check that each of the three sections has at least one non-blank line outside HTML comments. A section that cannot be written from this session's knowledge ends the pipeline here.
 
-Then stop the watch scripts and scheduled actions listed above, and write the worklog entry in the fixed format below, and any pending auto-memory entries, now: both travel with `<handoff>`, and after a successful `<handoff>` this node writes nothing more to the task directory.
+Then stop the watch scripts and scheduled actions listed above, and write any pending auto-memory entries. Put operational handoff context in HANDOFF and STATUS. Record a worklog entry only for a key decision or a failure worth avoiding. After a successful `<handoff>` this node writes nothing more to the task directory.
 
 ### Step 4: hand over
 
@@ -161,7 +161,7 @@ Then stop the watch scripts and scheduled actions listed above, and write the wo
 Never with a force flag; the contract reserves forcing to the human. Read the whole output, not only the last line.
 
 - Exit 0 with the hand-over complete line: continue, including when the output has `<FAIL>` lines about other tasks or other repositories, which the tool reports without stopping this task's hand-over; relay them verbatim as a separate report item, and treat the hand-over as done only after the verification below passes. A `<FAIL>` line that names this task still ends the pipeline. Any other exit: end the pipeline, relay the `<FAIL>` lines verbatim, and use the failure table.
-- When the pipeline ends here with this node still the owner of the task (the rows of this step whose ownership handed over is No or not confirmed, except the row where another node owns the task), start again the watch scripts and scheduled actions that step 3 stopped. If the tool reported the ownership state as unconfirmed, or that HEAD was advanced by a concurrent run, first run `<in>` and read the owner line again; when it does not name this node, start nothing. Then run `<tool> <takeover> <task>` without a force flag, the contract's online ownership check, and on exit 0 start only what `HANDOFF.md` lists. When the check fails, start nothing and classify it: the owner is another node: report a task ownership conflict; the center cannot be reached: report it with the center unreachable row; any other `<FAIL>` line: use the failure table row that matches it. Record in the Failure sub-section of the departure entry which watch scripts were started again, or that nothing was restarted and why, only while this node is still the owner and no unconfirmed ownership state is pending (the tool undid its local change and did not report the state as unconfirmed, or `<in>` and the owner line then show this node). Otherwise report it to the human only, and record it after `<in>` shows this node as the owner.
+- When the pipeline ends here with this node still the owner of the task (the rows of this step whose ownership handed over is No or not confirmed, except the row where another node owns the task), start again the watch scripts and scheduled actions that step 3 stopped. If the tool reported the ownership state as unconfirmed, or that HEAD was advanced by a concurrent run, first run `<in>` and read the owner line again; when it does not name this node, start nothing. Then run `<tool> <takeover> <task>` without a force flag, the contract's online ownership check, and on exit 0 start only what `HANDOFF.md` lists. When the check fails, start nothing and classify it: the owner is another node: report a task ownership conflict; the center cannot be reached: report it with the center unreachable row; any other `<FAIL>` line: use the failure table row that matches it. Record in STATUS or HANDOFF which watch scripts were started again, or that nothing was restarted and why, only while this node is still the owner and no unconfirmed ownership state is pending (the tool undid its local change and did not report the state as unconfirmed, or `<in>` and the owner line then show this node). Otherwise report it to the human only, and record it if warranted after `<in>` shows this node as the owner.
 - Relay every `<WARN>` line in the report (oversized files; dirty or ahead report-only repositories, `<workspace root>` included). Report-only repositories are for the human to commit and push.
 - Verify: `<tool> <status>` without the brief flag (the brief list shows only the tasks owned by this node, so it can no longer list this one) must list the task with the owner label `<node>` and show `ahead=0` on the `<L:state>` and `<L:records>` lines; the owner label read from the freshly fetched center copy (Task owner labels) must equal `<node>`. Any miss: the hand-off is not confirmed; do not say it is done.
 - When `<post-handoff step>` names this node, run it once. Relay its warnings and never wait on it.
@@ -221,11 +221,11 @@ Uncommitted changes make git refuse: list them, stash nothing, discard nothing. 
 
 ### Step 4: read HANDOFF.md
 
-Read the `HANDOFF.md` of the task directory fixed in step 1 (the path `<takeover>` printed), then `STATUS.md` and the top entries of `worklog.md` in the reading order it gives. Check that the three sections under `<handoff headings>` are non-empty.
+Read the `HANDOFF.md` of the task directory fixed in step 1 (the path `<takeover>` printed), then `STATUS.md`; consult relevant worklog decisions only when needed. Check that the three sections under `<handoff headings>` are non-empty.
 
 ### Step 5: record and resume
 
-Write the takeover entry in the task's `worklog.md` (format below; this node owns the task now). Then restate in at most five lines, which carry the contract's start-of-work report fields: node, task and owner line, and sync result; exceptions; the `HANDOFF.md` read with what waits on the human; the current step; the next step. Continue with the next step without asking for confirmation. Items waiting on the human are listed; work that does not depend on them proceeds. Watch scripts and scheduled actions that `HANDOFF.md` lists are started again only as the next step needs them, after the contract's online ownership check.
+Restate in at most five lines, which carry the contract's start-of-work report fields: node, task and owner line, and sync result; exceptions; the `HANDOFF.md` read with what waits on the human; the current step; the next step. Continue with the next step without asking for confirmation. Items waiting on the human are listed; work that does not depend on them proceeds. Watch scripts and scheduled actions that `HANDOFF.md` lists are started again only as the next step needs them, after the contract's online ownership check.
 
 When the task was already owned by this node, `/takeover` is the contract's ordinary start-of-work routine for that task.
 
@@ -236,7 +236,7 @@ State, not sessions.
 - Session transcripts are never moved; the target starts a new session and continues from `HANDOFF.md`.
 - Out of scope: everything the contract's scope statement lists as not travelling between nodes.
 - Auto-memory moves only inside `<state repo>` (`<handoff>` and `<snapshot>` commit it). On a node that fails `<memory check>` the entries are not carried; the skill reports that and never copies memory files by hand.
-- The pipelines start from `/handoff-to` and `/takeover`, or from the human's explicit request to hand a task to a named node. A remark that the session is ending is not a target. A context compaction triggers only the three-file update of step 3, never `<handoff>`.
+- The pipelines start from `/handoff-to` and `/takeover`, or from the human's explicit request to hand a task to a named node. A remark that the session is ending is not a target. A context compaction updates stale task state as needed, never `<handoff>`.
 
 Task ownership.
 
@@ -255,12 +255,12 @@ Nodes.
 
 - Both ends must be online: the departing node reaches the center, and the target answers ssh with a valid login. An expired login ends the hand-off before any state moves; the assistant cannot perform an interactive login, and credentials are never copied between nodes.
 - A node the contract marks as available on demand (powered on when needed) is not a target for an unattended trip; the contract names the always-on alternatives. A node with `<conn:node>` "none" skips the ssh steps, and the human runs `/takeover` there.
-- The commands exist only where the installed kit is `<kit min version>` or later. Where the contract says a node's kit copy is not updated by `<in>`, the kit there changes only when the human updates it. Where `/takeover` is missing, the first message in the new session is `<fallback opening>`: it runs the contract's start-of-work routine without this reference's preconditions and fixed worklog entry.
+- The commands exist only where the installed kit is `<kit min version>` or later. Where the contract says a node's kit copy is not updated by `<in>`, the kit there changes only when the human updates it. Where `/takeover` is missing, the first message in the new session is `<fallback opening>`: it runs the contract's start-of-work routine without this reference's preconditions.
 - The workspace write gate stays in force.
 
 ## Failure table
 
-Report each failure in the contract's fault-report layout, in the conversation language; the last column lists what it must contain. Connectivity failures get one retry. Record the failure in the worklog only when this node owns the task and no unconfirmed ownership state is pending; otherwise report it to the human only. "Ends at" names the step; "Ownership handed over" answers for the center.
+Report each failure in the contract's fault-report layout, in the conversation language; the last column lists what it must contain. Connectivity failures get one retry. Record a failure worth avoiding in the worklog only when this node owns the task and no unconfirmed ownership state is pending; otherwise report it to the human only. "Ends at" names the step; "Ownership handed over" answers for the center.
 
 ### Departure
 
@@ -273,7 +273,7 @@ Report each failure in the contract's fault-report layout, in the conversation l
 | This node does not own the task | After the fetch of item 5, the local owner label or the center's label differs from `<this node>`, or the record is missing | Preconditions | No (nothing to hand over: this node does not own it) | Both owner lines verbatim (local, and the center's); nothing was written; the force flag of `<takeover>` on this node is the human's own command, after they know the former owner no longer writes. The center names this node while the local record names another: the local copy is out of date and a plain `<in>` updates it. The local record names this node while the center names another: that node took the task after this node's last sync; report it as the fault row task ownership conflict says, with the unpushed commits and uncommitted changes in the task directory listed, and let the human decide. |
 | Center unreachable | `<center probe>` fails twice, or the `git fetch` of item 5 fails twice | Preconditions | No | The center cannot be reached; nothing changed; no secondary copy or hosting service is used as a relay; retry when the connection returns. |
 | No single task directory | No argument, and none or several candidates under `<records repo>`; or the argument names no directory there | Preconditions | No | Which directories qualify; ask which one is handed over; no directory is created for the hand-off. |
-| Target unreachable or not enabled | The `test -x` probe exits 255 (no ssh connection) or 1 (no `<tool>` there) | Preconditions | No | Which of the two, with the ssh error line verbatim. Exit 255 has two causes: the target is offline (the contract's node table says which nodes are on demand and which are always on), or this node has no route to it (`Host key verification failed`, `Could not resolve hostname`): the route from this node is the human's to set up. They set it up and run `/handoff-to` again, or state that they verified the node themselves (`<tool>` present, login valid); the statement is recorded in the worklog entry, and items 7, 8 and 10 and step 5 are skipped. |
+| Target unreachable or not enabled | The `test -x` probe exits 255 (no ssh connection) or 1 (no `<tool>` there) | Preconditions | No | Which of the two, with the ssh error line verbatim. Exit 255 has two causes: the target is offline (the contract's node table says which nodes are on demand and which are always on), or this node has no route to it (`Host key verification failed`, `Could not resolve hostname`): the route from this node is the human's to set up. They set it up and run `/handoff-to` again, or state that they verified the node themselves (`<tool>` present, login valid); the statement is recorded in HANDOFF, and items 7, 8 and 10 and step 5 are skipped. |
 | Target login invalid | The login probe exits non-zero (124 means timed out) or prints nothing | Preconditions | No | The login on `<node>` needs an interactive login that the assistant cannot do; no state moved; the same override as above (fault row expired login). |
 | Required section cannot be written | One of the three sections would stay empty because this session lacks the facts | Step 3 | No | Which section and which fact is missing; ask only for that. |
 | Vault not ready on `<canonical node>` | `<vault readiness check>` reports not ready, after `<vault publish command>` when the contract allows it | Step 1 | No | The check's output; the publish routine the human runs (and `<pull-back name>` first when the check reports a pending pull-back that blocks publishing); then `/handoff-to` again. |
@@ -282,7 +282,7 @@ Report each failure in the contract's fault-report layout, in the conversation l
 | `<handoff>` refused: state repo not syncable | `<handoff>` exits non-zero with a `<FAIL>` line for `<L:state>`; both owner labels are `<this node>`. A `<FAIL>` line naming a missing repository or remote is the node-not-enabled case. | Step 4, before any push | No | The `<FAIL>` line; nothing was pushed; merge conflict: the contract's merge-conflict handling (no reset, no force); no connection: the contract's center-unreachable handling. |
 | `<handoff>` stopped before the ownership write | `<handoff>` exits non-zero with a `<FAIL>` line for `<L:records>` (add, commit, merge or push), or with the message that the task content has not all reached the center; the owner label is `<this node>` | Step 4 | No | The repository and what was already pushed; the ownership is unchanged; a refused push means the center holds commits this node lacks (no force; the human decides); once the cause is fixed the same `/handoff-to` can run again, and a repository already pushed needs no push. |
 | Pre-push check failed | `<handoff>` exits non-zero with a `<FAIL>` line saying that unpushed commits changed the task directory of another node and that directory differs from the center | Step 4 | No | The line verbatim and the directory named; nothing was pushed, so this task's hand-over stops with it; report it as the fault row task ownership conflict says, listing the unpushed commits; the human decides what to keep. |
-| Ownership write not accepted | `<handoff>` exits non-zero at its last action with a `<FAIL>` line for `<L:state>` or a message that the write was not accepted; the owner label is `<this node>` | Step 4, last action | No: the ownership is unchanged; in the concurrent case below the change is pending | The line verbatim; the tool has undone the rejected local change; once the cause is gone the same `/handoff-to` can run again unchanged, except in the concurrent case below. When the tool reports the ownership state as unconfirmed (a push was sent and its outcome is unknown), this node does not write the task directory until `<in>` has refreshed the data and the owner line has been read. When the message says that HEAD was advanced by a concurrent run, the tool did not undo its local ownership commit: it is a pending ownership change that the next `<snapshot>` on this node (or a push by the other run) sends to the center, and this node already reads the target as the owner. Do not retry the `/handoff-to`, write nothing to the task directory, do not restart the watchers, and report to the human; once the other run has ended, run `<in>` and run Step 4's Verify (the owner line shows the target and ahead is 0). The pending state ends only with the next `<snapshot>` on this node: if the scheduled `<snapshot>` was stopped before the handoff, report that to the human; the human decides whether to give up the change, and this node does not reset it. Record the failure in the worklog only while this node is still the owner and no pending state exists (the tool undid its local change and reported none, or `<in>` and the owner line then show this node); otherwise report it to the human only and record it after `<in>` shows this node as the owner. A recorded entry reaches the center with the next `<snapshot>` or with the retry. |
+| Ownership write not accepted | `<handoff>` exits non-zero at its last action with a `<FAIL>` line for `<L:state>` or a message that the write was not accepted; the owner label is `<this node>` | Step 4, last action | No: the ownership is unchanged; in the concurrent case below the change is pending | The line verbatim; the tool has undone the rejected local change; once the cause is gone the same `/handoff-to` can run again unchanged, except in the concurrent case below. When the tool reports the ownership state as unconfirmed (a push was sent and its outcome is unknown), this node does not write the task directory until `<in>` has refreshed the data and the owner line has been read. When the message says that HEAD was advanced by a concurrent run, the tool did not undo its local ownership commit: it is a pending ownership change that the next `<snapshot>` on this node (or a push by the other run) sends to the center, and this node already reads the target as the owner. Do not retry the `/handoff-to`, write nothing to the task directory, do not restart the watchers, and report to the human; once the other run has ended, run `<in>` and run Step 4's Verify (the owner line shows the target and ahead is 0). The pending state ends only with the next `<snapshot>` on this node: if the scheduled `<snapshot>` was stopped before the handoff, report that to the human; the human decides whether to give up the change, and this node does not reset it. Record a failure worth avoiding in the worklog only while this node is still the owner and no pending state exists (the tool undid its local change and reported none, or `<in>` and the owner line then show this node); otherwise report it to the human only and record it if warranted after `<in>` shows this node as the owner. A recorded entry reaches the center with the next `<snapshot>` or with the retry. |
 | Verification failed after `<handoff>` | The owner label read after the fetch is not `<node>`, or `<status>` shows `ahead=` not 0 (or unknown) on `<L:state>` or `<L:records>` | Step 4, verify | Not confirmed; treat as No | The lines verbatim; do not say the hand-off is done; handle it as the contract's center-unreachable row says. |
 | Target preparation failed | The remote `<in>` exits non-zero (124: timed out; 255: no connection), or the task is not listed as owned by `<node>` there | Step 5 | Yes: the center names the target as the owner. If the remote output shows another node as the owner, report a task ownership conflict instead. | The hand-off is complete on the center; the target is not pre-synced; `/takeover` there runs `<in>` itself; the remote `<FAIL>` lines verbatim. |
 
@@ -299,43 +299,6 @@ Report each failure in the contract's fault-report layout, in the conversation l
 | Vault clone step failed | `git pull --rebase` refuses (uncommitted changes) or conflicts | Step 3 | Already owned by this node | Uncommitted: the list, nothing stashed or discarded. Conflict: `rebase --abort` done, nothing resolved. It is an exception in the report; work that does not depend on the vault continues. |
 | No single HANDOFF.md, or an incomplete one | Step 1 yields none or several candidates and no argument was given, or the task's `HANDOFF.md` is missing, or a required section is empty or missing | Step 1 or step 4 | Already owned by this node when `<takeover>` ran; otherwise not taken | The candidates, or the empty section; ask which task continues. For an empty section: the departing side did not meet its rule; continue only from the next-step list of `STATUS.md` when it is non-empty. |
 
-## Worklog entries
+## Task records
 
-Fixed format. The newest entry goes directly under the title of the task's `worklog.md` (agent-workspace skill). Write it in the worklog's own language and heading style; the fields and their order do not change. Times are ISO 8601 with offset (`date +%Y-%m-%dT%H:%M:%S%z`).
-
-Departure entry, written in step 3 before `<handoff>`. After a successful `<handoff>` this node no longer owns the task and writes nothing more to it: the results of steps 4 and 5 go to the human in the report and are recorded by the target in its takeover entry.
-
-```markdown
-## <date as the worklog writes it> (hand-off <from> to <to>)
-
-**Hand-off <from> to <to>: in progress | stopped at step <n>.**
-
-### Hand-off steps
-- preconditions: target ssh <ok | skipped>; target login <ok | skipped | confirmed by the human>; target kit <version | unknown | skipped>; memory path <in state repo | not in state repo, entries not carried>
-- step 1 vault: <commit hash and subject | nothing pending | ready at <check timestamp> | published by <vault publish command> at <time> | pending pull-back>
-- step 2 workspace: <uncommitted paths and unpushed commits listed in HANDOFF.md, N paths and M commits | clean>
-- step 3 three files: updated; the three sections non-empty
-- step 4 handoff: about to run at <ISO time>
-
-### Failure
-- step <n>; command; exit code; first <FAIL> line verbatim; ownership handed over: no | yes
-- watch scripts and scheduled actions stopped in step 3: <started again (names) | none were running | not started again: reason>
-```
-
-The Failure sub-section is added only when a failure happens up to and including `<handoff>`: this node still owns the task on the center, and the entry reaches the center with the next `<snapshot>` or with the retry. It is written only under the condition of Departure step 4 (this node is still the owner and no unconfirmed ownership state is pending); otherwise the failure goes to the human only. A rerun after a failure keeps the earlier Failure lines and updates the status line and the step lines of the same entry instead of adding a second entry.
-
-Arrival entry, written in arrival step 5 after `<takeover>` exited 0:
-
-```markdown
-## <date as the worklog writes it> (takeover on <node>)
-
-**Took over on <node> from <former owner> at <ISO time>.**
-
-### Takeover steps
-- in: exit 0; updated repositories <names | none>
-- takeover: exit 0; owner line <verbatim>; forced <yes | no>
-- vault clone: <pulled | skipped (canonical node) | refused: uncommitted changes | conflict, rebase aborted>
-- handoff read: <path>; exceptions <none | list>
-```
-
-A failure that stops arrival is recorded only when this node owns the task (after a `<takeover>` that exited 0); otherwise it goes to the human only.
+Keep operational handoff and takeover context in STATUS or HANDOFF. Record only key decisions and failures worth avoiding in the worklog, and only while this node owns the task and ownership is confirmed. Report other failures to the human. Preserve existing records.

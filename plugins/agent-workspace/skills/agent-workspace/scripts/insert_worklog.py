@@ -77,14 +77,12 @@ def main():
     eheads = headings(event)
     if len(eheads) != 1 or eheads[0][0] != 0 or not re.fullmatch(r'##\s+\S.*', eheads[0][1]) or not event.partition('\n')[2].strip():
         fail()
-    if not re.match(r'^# \S[^\n]*\n', text):
+    if not re.match(r'^# \S[^\n]*(?:\n|$)', text):
         fail()
     allheads = headings(text)
     if not allheads or any(not h.startswith('## ') for _, h in allheads[1:]):
         fail()
     entries = allheads[1:]
-    if not entries:
-        fail()
     title = eheads[0][1]
     matches = [i for i, (_, h) in enumerate(entries) if h == title]
     if len(matches) > 1:
@@ -95,8 +93,11 @@ def main():
         if text[entries[i][0]:end].strip('\n') == event:
             return
         fail()
-    pos = entries[0][0]
-    output = (text[:pos] + event + '\n\n' + text[pos:]).replace('\n', newline).encode('utf-8')
+    pos = entries[0][0] if entries else len(text)
+    prefix = text[:pos]
+    if not entries:
+        prefix += '' if prefix.endswith('\n\n') else ('\n' if prefix.endswith('\n') else '\n\n')
+    output = (prefix + event + '\n\n' + text[pos:]).replace('\n', newline).encode('utf-8')
     tmp = None
     try:
         fd, tmp = tempfile.mkstemp(prefix='.worklog-', dir=path.parent)
