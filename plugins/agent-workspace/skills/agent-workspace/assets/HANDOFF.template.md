@@ -5,7 +5,7 @@ Last updated: <YYYY-MM-DD>
 ## Read first
 
 1. `STATUS.md` in this directory — current step.
-2. `worklog.md` in this directory — what has happened and what was rejected.
+2. `worklog.md` — top/current or named entries; search older headings as needed.
 3. <external protocol / contract / prior directory this work depends on>
 
 ## Minimum context

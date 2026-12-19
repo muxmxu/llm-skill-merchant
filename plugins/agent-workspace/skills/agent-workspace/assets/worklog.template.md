@@ -1,24 +1,9 @@
 # worklog — <topic>
 
-<!-- Newest entry directly below this line. Never re-order into chronological
-     order; never delete an entry because it turned out to be a dead end. -->
+<!-- Newest entry first; preserve failures and prior entries. -->
 
-## YYYY-MM-DD (one-line subject)
+## YYYY-MM-DD (subject)
 
-**Lead sentence in bold: what this entry is about.**
-
-### <sub-section named for its content>
-
-- <what happened; paths, commits, numbers>
-
-### Human's ruling
-
-> <the human's own words>
-
-### Rejected / failed
-
-- <route abandoned, and why it was abandoned>
-
-<!-- Sub-section names describe their content; there is no fixed set. The
-     agent records what was decided and by whom, and does not decide on the
-     human's behalf. -->
+<Only the event and context needed for recovery. Quote the minimal exact human
+decision, including conditions and negation, and identify its author. Record
+failed or rejected routes where relevant. Follow any fuller archival rule.>

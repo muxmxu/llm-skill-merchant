@@ -51,7 +51,7 @@ ask the human which form is canonical rather than adding a third.
 ### Continue or create
 
 - **Continuing existing work** → stay in that work's directory and keep
-  appending to its three files. **A new session is not a reason to create a
+  keeping its three files current. **A new session is not a reason to create a
   new directory.** Neither is a new day, a new sub-goal, or a handoff.
   Where the workspace's node contract assigns each task directory to one
   node, continue a directory only on the node that owns it.
@@ -70,13 +70,12 @@ the other two.
 
 | File | Job | Must contain | Must not contain |
 |---|---|---|---|
-| `worklog.md` | The record of the whole work. May be long. | What happened, in what order; the human's rulings quoted verbatim; failed routes; refuted assumptions; the agent's own mistakes | Rulings the human did not make; conclusions the agent reached on the human's behalf; a rewritten history that omits what went wrong |
+| `worklog.md` | The record of the whole work. May be long. | What happened, in what order; minimal exact wording of human rulings; failed routes; refuted assumptions; the agent's own mistakes | Rulings the human did not make; conclusions the agent reached on the human's behalf; a rewritten history that omits what went wrong |
 | `STATUS.md` | The state of the current task. A zero-context recovery anchor: after reading it, a fresh session knows which step this is at and what to do next. | Current step, what is done, what is next, what is blocked | A second worklog; narrative history; anything a reader does not need in order to act now |
 | `HANDOFF.md` | The handoff to whoever takes over. | File pointers, minimum context that is not in the other two, and what is waiting on the human | Restatement of `worklog.md` or `STATUS.md` — point at them instead |
 
-All three live in the same directory. When handing off, update all three;
-updating one and leaving the others stale is worse than updating none,
-because the stale ones are still trusted.
+All three live in the same directory. When handing off, check all three
+and update any stale information; unchanged files need no rewrite.
 
 ## When to write
 
@@ -86,11 +85,11 @@ memory at the end of a session, which is where they go wrong.
 
 | Trigger | Action |
 |---|---|
-| **T1: work starts** | Create the directory. `STATUS.md` first version (one-line summary, current state, next step) and the first `worklog.md` entry (background, the human's request quoted). On the first directory in a repository, check the existing scratch/ignore policy; do not edit `.gitignore` automatically. Where the workspace's node contract assigns task directories to nodes, register the ownership of the new directory as the contract says. |
-| **T2 — the human rules on something or changes direction** | Append to `worklog.md` immediately, quoting the human verbatim with `>`. Update `STATUS.md`'s next-step section to match. Do not batch these to the end of the session. |
-| **T3 — a deliverable unit lands** — a sub-task finishes, a dispatched job reports back, a review gate returns a verdict | Append to `worklog.md`; edit only the parts of `STATUS.md` that actually changed. |
+| **T1: work starts** | Create the directory. `STATUS.md` first version (one-line summary, current state, next step) and the first `worklog.md` entry (background, the minimum request context needed to recover the task). On the first directory in a repository, check the existing scratch/ignore policy; do not edit `.gitignore` automatically. Where the workspace's node contract assigns task directories to nodes, register the ownership of the new directory as the contract says. |
+| **T2 — the human rules or changes direction** | Record the ruling promptly in `worklog.md`; update changed `STATUS.md` state. |
+| **T3 — a deliverable unit lands** | Record a meaningful outcome once; update only changed `STATUS.md` state. Routine reports need no entry. |
 | **T4 — something fails** — a route is abandoned, an assumption is refuted, the agent makes a mistake | It goes in `worklog.md`, at the time it happens. A failed route that is not recorded gets retried by the next session. Do not clean it up afterwards. |
-| **T5 — before a handoff** — the session is ending, context is about to be compacted, the human is switching sessions, the work is being passed to another agent | Update all three. Rewrite `HANDOFF.md` to the current moment rather than appending to it. |
+| **T5 — before a handoff or compaction** | Check all three files and update only stale state; rewrite `HANDOFF.md` only when its context changes. |
 | **T6 — no task** — pure conversation, a question answered, an explanation given | Create nothing. If the session is already inside a work directory, leave `STATUS.md` untouched; a session without a task has no status to report. |
 
 T2 and T4 are the two that get skipped under time pressure, and they are the
@@ -107,8 +106,6 @@ One entry per event worth recovering, not one per session.
 ```markdown
 ## YYYY-MM-DD (one-line subject)
 
-**Lead sentence in bold: what this entry is about.**
-
 ### Sub-section named for its content
 - ...
 ```
@@ -117,13 +114,23 @@ Sub-section names describe what they hold — evidence checked, design
 decisions, review results, what is waiting on the human — rather than
 following a fixed template.
 
-- Quote the human with `>` and label it as their words. Their wording is the
-  primary record; a paraphrase loses the part that mattered.
+- Quote the minimal exact wording needed for a human decision, including conditions, negation and changed or revoked authorizations; identify the speaker. Preserve any fuller archival requirement in the applicable contract or request.
 - Record the reasoning that was rejected alongside the reasoning that won.
 - **The agent does not rule.** Write what was decided and by whom. Where the
   human has not decided, say that it is open, do not close it.
 - Label evidence according to the workspace's own discipline (observation vs
   claim vs hypothesis) when the workspace has one.
+
+Keep entries short and incremental. Do not restate an entry in a lead, handoff, worker brief, status or chat.
+A heading reference is useful; a lead is optional. A forwarded prompt, question or routine report
+needs no separate transcription. One owner records events; workers return
+results by reference. Recover from `STATUS.md` and the top/current or named
+worklog entries, searching older headings as needed, not a default full or
+tail history. Specific contracts and required checks take precedence.
+
+For an existing worklog, run `python3 <skill-dir>/scripts/insert_worklog.py <task-dir>`
+with one `##` event on stdin. It preserves existing history,
+refuses conflicting headings and treats an identical retry as a no-op. For unsupported or ambiguous formats, use a targeted edit with existing tools. This helper grants no write authority.
 
 ### `STATUS.md`
 
