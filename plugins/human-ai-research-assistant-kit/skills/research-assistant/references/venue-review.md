@@ -143,6 +143,10 @@ mode. Resolve it before promising a round:
    schema. A validation that passed in an earlier round is not evidence for
    the current one.
 
+## Metric definitions before the round
+
+A panel reads the manuscript only, so it cannot see that a metric was computed differently from its description. Before dispatching, confirm that the metric definition check (`paper-co-writing.md`, Stage 3) has passed for this version of the manuscript, or run it. If code or results are unavailable, state in the round's provenance that the definitions were not checked.
+
 ## Delegation discipline
 
 When dispatching the round to the production suite:

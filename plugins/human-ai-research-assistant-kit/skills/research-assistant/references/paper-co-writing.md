@@ -66,7 +66,15 @@ Exit: the author declares the chapter claimed.
 
 Owner: assistant (subagents welcome; scripts beat model judgment for anything countable).
 
-Checklist: symbol-collision sweep (new symbols checked against the whole manuscript and the symbol registry, e.g. `terms.tex`, before use); first-use expansion of every abbreviation; independent code-vs-description verification using the resolved config of the actual run, never a root template; experiment-instance values (hyperparameters, loss weights) placed in the experiment section, not the method section; surface grammar and spelling pass.
+Checklist: symbol-collision sweep (new symbols checked against the whole manuscript and the symbol registry, e.g. `terms.tex`, before use); first-use expansion of every abbreviation; independent code-vs-description verification using the resolved config of the actual run, never a root template; experiment-instance values (hyperparameters, loss weights) placed in the experiment section, not the method section; metric definition check (below); surface grammar and spelling pass.
+
+**Metric definition check.** A table that equals its result file proves the numbers, not what the manuscript says they are. For every reported metric and human rating, four things must agree: the defining sentence, the function in the code, the signals that function received (including vocoding, phase source, alignment and aggregation), and the result field. Run `assets/metric-definition-check/metric-trace-wf.js`; where no workflow tool exists, follow its three stages by hand with separate readers.
+
+- The reader who traces the code gets the metric name and the printed values, never the defining sentence. Evidence is code, resolved configs, result files and test materials. The manuscript, its earlier drafts, reviews and rebuttals are not evidence for themselves.
+- For a human rating, trace the test page and the stimuli as listeners received them.
+- `mismatch` and `untraceable` fail the check. `incomplete` (nothing false, but a reader could compute a clearly different value) goes to the author, who decides whether it is worth the space.
+- Before accepting the result, compare the returned rows with every row of the result tables and every human rating. A metric without a row was not checked.
+- Run it when the result tables are first filled, again for a metric whose sentence, script or result file changes, and before submission. Quote a definition in a rebuttal only if it passed.
 
 Prohibited: writing fixes into claimed regions. Audit findings are reported; the author dispatches.
 
