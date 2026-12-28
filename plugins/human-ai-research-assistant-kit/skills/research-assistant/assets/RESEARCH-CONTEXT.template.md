@@ -87,6 +87,7 @@ Execution workspace:
 
 <!-- Optional; required only when the comment-revision cycle is used.
      Where revision-roadmap files are stored for this workspace (dir +
-     naming). Concrete comment-source adapters (Overleaf extractor, PDF
+     naming). Overleaf MCP facts: the placeholders listed in
+     references/overleaf-mcp-guide.md. Other comment-source adapters (PDF
      annotation dumper, email parser) — path + the tuple they emit.
      Protocol: references/comment-revision-cycle.md. -->

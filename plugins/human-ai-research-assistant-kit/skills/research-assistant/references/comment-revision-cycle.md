@@ -5,7 +5,7 @@ reviews, editor notes — into confirmed, executed, verified edits. Comment
 **sources** vary endlessly (an Overleaf review panel, PDF annotations, a
 plain-text email, verbal notes typed up); the **cycle** is invariant. This
 file defines the cycle. Concrete source adapters live in the workspace, not
-here (see "Adapters", below).
+here (see "Adapters", below); the one exception is the Overleaf MCP guide.
 
 The organizing principle: **progress lives in one roadmap file, never in an
 AI's head.** Any AI (Claude, Codex, DeepSeek) picking the roadmap up cold
@@ -41,6 +41,9 @@ code agent executes; the human decides and gates.
 ```
 
 ### Step 1 — comment → roadmap (AI assistant)
+
+For Overleaf comments, first follow `references/overleaf-mcp-guide.md`. If the
+Overleaf MCP is not enabled, tell the human and offer the setup in that guide.
 
 Take the adapter's output (per comment: quoted text + anchor + author +
 date) and write **one roadmap file** with one block per comment, using the
@@ -225,7 +228,7 @@ For a handful of small text edits the assistant can make in-session, skip the
 dispatch machinery and edit directly — but the gate rule, the discipline
 list, and the step-4 review still apply.
 
-## Adapters (out of scope for the kit)
+## Adapters
 
 Step 1 consumes a uniform tuple per comment:
 
@@ -233,12 +236,12 @@ Step 1 consumes a uniform tuple per comment:
 { quoted comment text, anchor (file:line or section), author, date }
 ```
 
-Any tool or process that yields that tuple can feed the cycle — an Overleaf
-review-panel extractor, a PDF-annotation dumper, a script that parses an
-email thread, or the human simply typing verbal notes into the tuple by
-hand. A human-provided file already in this tuple form needs **no adapter**;
-it feeds step 1 directly. The **adapter concept** is part of this cycle;
-**concrete adapters are not part of the kit.** They are project-specific
+Any tool or process that yields that tuple can feed the cycle — the Overleaf
+MCP, a PDF-annotation dumper, a script that parses an email thread, or the
+human simply typing verbal notes into the tuple by hand. A human-provided file
+already in this tuple form needs **no adapter**; it feeds step 1 directly. The **adapter concept** is part of this cycle;
+**concrete adapters are not part of the kit**, except the Overleaf MCP guide
+(`references/overleaf-mcp-guide.md`). The others are project-specific
 (source formats, capture pitfalls, dual git-vs-comments channels) and live in
 the user's workspace. This workspace's concrete adapters and its
 roadmap-storage dir are recorded under the `## Comment-revision adapters &

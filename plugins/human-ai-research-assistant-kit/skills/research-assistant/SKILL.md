@@ -90,7 +90,9 @@ Additional workflows, only when requested or required by the selected mode:
 - `references/task-dispatch.md`: dispatch and supervise an execution task.
 - `references/code-agent-execution.md`: the receiving executor's contract.
 - `references/comment-revision-cycle.md`: transform reviewer feedback into
-  approved, executed, and verified manuscript changes.
+  approved, executed, and verified manuscript changes. Overleaf comments are
+  read through an MCP server; `references/overleaf-mcp-guide.md` covers its
+  setup and use.
 - `references/research-loop.md`: carry one topic from discussion to result
   backfill across the existing modes and the dispatch stages.
 
