@@ -16,6 +16,12 @@ workspace fact resolved from `RESEARCH-CONTEXT.md` per discipline 3, not
 carried in the roadmap. A cold agent can read what it may touch from the
 roadmap alone; finishing the cycle also needs that toolchain.)
 
+**Contract first.** Resolve the paper-revision contract, `PAPER-REVISION.md`, by
+the Doc Resolution order in SKILL.md and read it in full before step 1. It
+supplies the human's own rules (batch directory, comment sources, how items are
+written and confirmed) and wins wherever it differs from this file. Without
+one, use the defaults below.
+
 ## The four-step cycle (actor ownership)
 
 The kit's three parties own the steps. The AI assistant orchestrates; the
@@ -42,8 +48,9 @@ code agent executes; the human decides and gates.
 
 ### Step 1 — comment → roadmap (AI assistant)
 
-For Overleaf comments, first follow `references/overleaf-mcp-guide.md`. If the
-Overleaf MCP is not enabled, tell the human and offer the setup in that guide.
+Overleaf comments are read through an MCP server: follow
+`references/overleaf-mcp-guide.md`, and if the server is not enabled, tell the
+human and offer the setup in that guide.
 
 Take the adapter's output (per comment: quoted text + anchor + author +
 date) and write **one roadmap file** with one block per comment, using the
@@ -194,12 +201,23 @@ Every comment is exactly one of:
 
 ## Roadmap file location
 
-One roadmap file per review batch. Do not use a fixed name; suggest
-`revision-roadmap-<YYYY-MM-DD>.md`, or, on a delivery bus, under the date directory's
-reference area: `progress/<YYYY-M-D>/reference/progress<N>/revision-roadmap.md`. Record the
-chosen path in `RESEARCH-CONTEXT.md` (see "Adapters") so a cold handoff and
-the dispatch `parent_authority_ref:` resolve it from disk, not from the
-conversation.
+One roadmap file per review batch, kept beside the comments it answers:
+
+```
+comments/<YYYY-MM-DD>-<source>/
+  <raw source files>    verbatim; not edited after saving
+  roadmap.md            decisions and status
+```
+
+`<source>` is `advisor`, `peer` or `author`; the date is the day the comments
+were made. Git-ignore `comments/` in the paper repository, so that raw reviews
+never reach co-authors or a synced editor. Record the path
+in `RESEARCH-CONTEXT.md` (see "Adapters") so a cold handoff and the dispatch
+`parent_authority_ref:` resolve it from disk, not from the conversation.
+
+When a batch is dispatched over a delivery bus, the bus carries a copy at
+`progress/<YYYY-M-D>/reference/progress<N>/revision-roadmap.md`; the roadmap in
+`comments/` stays the record.
 
 ## Handoff to task-dispatch (step 3 at scale)
 

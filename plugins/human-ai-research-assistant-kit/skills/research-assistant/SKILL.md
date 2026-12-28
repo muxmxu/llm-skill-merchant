@@ -39,7 +39,7 @@ Workspace facts (vault paths, literature library, note spaces, code repos) live 
 - Doc missing → say so and offer init; do not guess paths from the workspace.
 - A required section missing → ask the user; do not infer its content.
 
-**Contract directory.** `RESEARCH-CONTEXT.md` itself always sits at the workspace root (it is the bootstrap anchor). Every *other* workspace contract doc this kit consumes — the orchestration table (`ORCHESTRATION.md`), the paper-writing contract, presentation style/layout contracts, tone contracts, the research-log use contract, venue review checklists — lives in a dedicated directory under the workspace root, unless it is a user-level contract (see the resolution order below):
+**Contract directory.** `RESEARCH-CONTEXT.md` itself always sits at the workspace root (it is the bootstrap anchor). Every *other* workspace contract doc this kit consumes — the orchestration table (`ORCHESTRATION.md`), the paper-writing and paper-revision contracts, presentation style/layout contracts, tone contracts, the research-log use contract, venue review checklists — lives in a dedicated directory under the workspace root, unless it is a user-level contract (see the resolution order below):
 
 ```
 merchant_skill_contract/HUMAN-AI-RA-CONTRACT/
@@ -47,7 +47,7 @@ merchant_skill_contract/HUMAN-AI-RA-CONTRACT/
 
 Resolution order for any such contract: (1) an explicit pointer in `RESEARCH-CONTEXT.md` wins; (2) the contract directory above; (3) legacy fallback — the workspace root; (4) the **user-level contract directory** — `~/.claude/contracts/` under Claude Code, `~/.codex/contracts/` under Codex, or the location the user's global instructions declare. When a contract is found only at a legacy location, use it and propose migrating it into the contract directory once; do not silently duplicate it. A contract found at step 4 is already where it belongs; do not propose copying it into the workspace.
 
-The user-level directory holds contracts that describe the user and their machines rather than one project (typically `ORCHESTRATION.md`, `SLACK-MESSAGE-TONE.md` and `MULTI-NODE-SOP.md`), so the same rules apply in every workspace, including one with no `RESEARCH-CONTEXT.md`. A workspace copy found at steps 1–3 overrides it. Project-bound contracts (paper, presentation, research-log use, venue checklists) are not looked up at step 4.
+The user-level directory holds contracts that describe the user and their machines rather than one project (typically `ORCHESTRATION.md`, `SLACK-MESSAGE-TONE.md`, `MULTI-NODE-SOP.md` and `PAPER-REVISION.md`), so the same rules apply in every workspace, including one with no `RESEARCH-CONTEXT.md`. A workspace copy found at steps 1–3 overrides it. Project-bound contracts (paper writing, presentation, research-log use, venue checklists) are not looked up at step 4.
 
 **Node handoff.** Handing the ownership of one task to another node (`/handoff-to <node> [task directory]`, `/takeover [task directory] [--force]`) is its own pipeline, not one of the ten modes: read `references/node-handoff.md` in full, skip Mode Selection, and resolve `MULTI-NODE-SOP.md` by the order above. That contract supplies every node name, path and tool name through its skill interface section; the reference holds none. It runs on the main thread only; ordinary single-node work never loads it.
 

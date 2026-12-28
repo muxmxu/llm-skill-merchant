@@ -5,8 +5,9 @@ Overleaf review comments enter the comment revision cycle
 `overleaf-web-mcp` package. This file says how to check that it works, how to
 set it up when it does not, and how to read comments with it.
 
-Workspace facts come from the `## Comment-revision adapters & roadmaps`
-section of `RESEARCH-CONTEXT.md`:
+The values below come from the paper-revision contract (`PAPER-REVISION.md`)
+or, without one, from the `## Comment-revision adapters & roadmaps` section of
+`RESEARCH-CONTEXT.md`:
 
 | Placeholder | Meaning |
 |---|---|
@@ -43,7 +44,7 @@ Look for the server's `auth_status` and `list_comments` tools in this session.
    npm install --prefix <install_dir> --ignore-scripts overleaf-web-mcp@<version>
    ```
 
-   If the workspace records neither value yet, use the current release and
+   If neither value is recorded yet, use the current release and
    `~/.local/share/overleaf-web-mcp/<version>`.
 3. **Register it read-only** in each client the human uses.
 
@@ -68,7 +69,8 @@ Look for the server's `auth_status` and `list_comments` tools in this session.
    ```bash
    node <cli> login
    ```
-5. **Record the workspace facts** from the table above in `RESEARCH-CONTEXT.md`.
+5. **Record the values** from the table above where they were looked up. A
+   contract is the human's: propose the entry and write it on their yes.
 6. **Ask the human to open a new session**, where the tools appear. The setup
    works when `auth_status` succeeds there and `list_comments` returns the
    threads of one project the human names.
